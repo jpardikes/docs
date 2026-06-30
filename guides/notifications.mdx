@@ -1,0 +1,84 @@
+---
+title: Set up notifications and alerts in Empower Service
+sidebarTitle: Notifications
+description: Configure notification channels — email, Slack, webhooks, and in-app alerts — to keep your team informed about workflows, messages, and integration status.
+---
+
+Empower Service can send notifications to keep your team informed about workflow events, incoming messages, integration status changes, and more. You can configure notifications at the workspace level to cover everyone on your team, or set personal preferences that apply only to your own account. This guide covers both.
+
+## Notification channels
+
+Empower Service supports four notification channels. You can use one channel or combine several for different event types.
+
+<CardGroup cols={2}>
+  <Card title="Email" icon="envelope">
+    Sent to your account email address for critical events. No additional setup required — email notifications are available as soon as you create an account.
+  </Card>
+  <Card title="Slack" icon="slack">
+    Real-time alerts posted directly to a Slack channel of your choice. Requires the Slack integration to be connected in your workspace first.
+  </Card>
+  <Card title="Webhooks" icon="webhook">
+    An HTTP POST request sent to any endpoint you control. Use webhooks to pipe events into your own systems, dashboards, or on-call tools.
+  </Card>
+  <Card title="In-app" icon="bell">
+    Notifications displayed inside the Empower Service dashboard. In-app notifications are always on and do not require configuration.
+  </Card>
+</CardGroup>
+
+## Configure workspace notifications
+
+Workspace notifications apply to all members and are managed by Owners and Admins.
+
+<Steps>
+  <Step title="Open Notifications settings">
+    Go to **Settings** → **Notifications**.
+  </Step>
+  <Step title="Choose your events">
+    Select which events should trigger notifications. Available events include:
+
+    - **Workflow Errors** — fires when a workflow action fails or throws an exception
+    - **Incoming Messages** — fires when a new message arrives on a connected channel
+    - **Integration Disconnected** — fires when an AI connection or third-party integration loses its connection
+    - **Rate Limit Warnings** — fires when your workspace approaches an API rate limit threshold
+  </Step>
+  <Step title="Assign a channel per event">
+    For each event type you've enabled, select a notification channel — Email, Slack, Webhook, or In-app. You can assign multiple channels to the same event.
+  </Step>
+  <Step title="Save your settings">
+    Click **Save** to apply your changes. Workspace notification settings take effect immediately.
+  </Step>
+</Steps>
+
+## Personal notification preferences
+
+Each team member can customize their own notification preferences independently of the workspace settings. Personal preferences layer on top of workspace notifications — you can add channels that the workspace doesn't use, or mute events you don't need to hear about personally.
+
+To update your preferences, click your **avatar** in the top-right corner, go to **Profile** → **Notifications**, and adjust the toggles for each event type and channel. Your changes affect only your account and do not modify workspace-level settings.
+
+## Webhook notifications
+
+When you select the **Webhook** channel for an event, Empower Service sends an HTTP POST request to your configured endpoint each time that event fires. The request body is a JSON object with a consistent structure across all event types.
+
+<CodeGroup>
+```json Webhook notification payload
+{
+  "event": "workflow.error",
+  "workspace_id": "ws_abc123",
+  "timestamp": "2024-01-15T10:30:00Z",
+  "data": {
+    "workflow_id": "wf_xyz789",
+    "workflow_name": "AI Support Workflow",
+    "error": "AI connection timed out",
+    "message_id": "msg_def456"
+  }
+}
+```
+</CodeGroup>
+
+All webhook requests include a `Content-Type: application/json` header and an `X-Empower-Signature` header you can use to verify the payload came from Empower Service. To register a webhook endpoint, go to **Settings** → **Notifications** → **Webhook URL** and enter your endpoint URL.
+
+If your endpoint returns a non-2xx status code, Empower Service will retry the request up to three times with exponential backoff before marking the delivery as failed.
+
+<Tip>
+  Webhook notifications integrate naturally with on-call platforms. Point your webhook URL at a [PagerDuty Events API](https://developer.pagerduty.com/docs/events-api-v2/overview/) or [OpsGenie REST API](https://docs.opsgenie.com/docs/alert-api) endpoint to automatically create alerts and page your on-call engineer whenever a critical workflow error or integration disconnect occurs.
+</Tip>

@@ -1,0 +1,60 @@
+---
+title: "Core concepts of Empower Service explained"
+sidebarTitle: "Overview"
+description: "Learn the foundational building blocks of Empower Service — workspaces, integrations, AI connections, and how they work together."
+---
+
+To get the most from Empower Service, it helps to understand a few key concepts. This page walks through the main building blocks of the platform — what they are, how they relate to each other, and where to go to learn more.
+
+<CardGroup cols={2}>
+  <Card title="Workspaces" icon="building" href="/concepts/workspaces">
+    The top-level container for your team, integrations, workflows, and settings in Empower Service.
+  </Card>
+  <Card title="Integrations" icon="plug" href="/concepts/integrations">
+    Connect external tools — from ticketing systems to messaging apps — to automate your service operations.
+  </Card>
+  <Card title="AI Connections" icon="brain" href="/concepts/ai-connections">
+    Link AI assistants like Claude directly to your workspace to power intelligent, automated responses.
+  </Card>
+  <Card title="Automation" icon="bolt" href="/guides/automate-workflows">
+    Build and manage workflows that route messages, trigger actions, and orchestrate your connected tools.
+  </Card>
+</CardGroup>
+
+## The Empower Service data model
+
+Empower Service is built around a straightforward hierarchy that keeps your team's data organized and secure. At the top level, a **workspace** acts as the container for everything your team owns and operates. Inside a workspace, you manage **members** who have different levels of access, and **integrations** that connect your external tools and services. Each integration with an AI assistant is represented as an **AI Connection**, giving you fine-grained control over which AI provider handles which tasks. Finally, **messages** are the units of work that flow through the system — incoming requests that get matched to routing rules, processed by an AI or automation, and returned as a response.
+
+| Concept | What it represents |
+|---|---|
+| Workspace | Your team's isolated environment — members, integrations, and settings all live here |
+| Integration | A live connection to an external tool (Slack, Jira, Claude, etc.) |
+| AI Connection | A specific integration with an AI provider, including its prompt and behavior config |
+| Message | A task or request routed through Empower Service for processing and response |
+
+## How a request flows through the platform
+
+When an external system sends a request to Empower Service, it travels through a predictable pipeline before a response is returned. Understanding this flow helps you configure routing rules, debug issues, and optimize for speed and accuracy.
+
+```
+External System
+      │
+      ▼
+  Webhook / API Request
+      │
+      ▼
+  Empower Service
+  (matches routing rule)
+      │
+      ▼
+  AI Connection (e.g., Claude)
+  (processes message with system prompt)
+      │
+      ▼
+  Response
+  (routed to user, ticket, or system)
+```
+
+<Note>
+  Every step in this flow is logged in your workspace's activity feed, so you can trace exactly what happened to any message.
+</Note>

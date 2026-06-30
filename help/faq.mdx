@@ -1,0 +1,73 @@
+---
+title: "Frequently asked questions about Empower Service"
+sidebarTitle: "FAQ"
+description: "Answers to the most common questions about Empower Service — account setup, AI integrations, API usage, billing, and security."
+---
+
+Find answers to the most common questions about Empower Service, from account setup to AI integrations and billing. If your question isn't covered here, reach out to [support@empowerservice.com](mailto:support@empowerservice.com) and include your workspace ID for the fastest response.
+
+## Account & billing
+
+<Accordion title="How do I change my plan?">
+  Go to **Settings** → **Billing** and click **Upgrade** or **Downgrade** under your current plan. Plan changes take effect at the start of your next billing cycle for downgrades, or immediately for upgrades. Your new limits apply as soon as the upgrade is processed.
+</Accordion>
+
+<Accordion title="What happens if I exceed my plan limits?">
+  When you reach your plan's workflow or message limits, active workflows are paused automatically to prevent unexpected charges. You'll receive an email notification explaining which limit was hit and how to resolve it. You can upgrade your plan at any time from **Settings → Billing** to resume normal operation immediately — you don't need to wait for a new billing cycle.
+</Accordion>
+
+<Accordion title="Can I have multiple workspaces?">
+  Yes. The number of workspaces you can create depends on your plan — check **Settings → Billing** to see your current allowance. Each workspace has its own members, API keys, integrations, and billing. If you need more workspaces than your plan allows, contact us to discuss an Enterprise arrangement.
+</Accordion>
+
+## AI integrations
+
+<Accordion title="Which AI providers does Empower Service support?">
+  Empower Service currently supports the following AI providers out of the box:
+
+  - **Anthropic Claude** — Claude 3.5 Sonnet, Claude 3.5 Haiku, and other Claude models
+  - **OpenAI ChatGPT** — GPT-4o, GPT-4o mini, and other OpenAI models
+  - **Google Gemini** — Gemini 1.5 Pro, Gemini 1.5 Flash, and other Gemini models
+
+  Additional providers are added regularly. Check **Integrations** in your dashboard for the current list.
+</Accordion>
+
+<Accordion title="Do I need my own AI API key?">
+  Yes. Empower Service does not provide AI API access — you bring your own API key from each AI provider you want to use. To connect an AI provider, go to **Integrations**, select the provider, and paste in your API key. Your key is stored encrypted and is only used to authenticate requests made from your workspace.
+</Accordion>
+
+<Accordion title="Who is billed for AI usage?">
+  You are billed directly by the AI provider (Anthropic, OpenAI, or Google) based on your usage. Empower Service does not add any markup or surcharge on top of AI token costs. Review your AI provider's pricing page for current rates.
+</Accordion>
+
+<Accordion title="Can I use multiple AI connections at once?">
+  Yes. You can connect multiple AI providers simultaneously and route different messages or workflows to different models. For example, you can use Claude for detailed support responses and a faster model for quick triage. Configure routing rules using workflow conditions in the Workflows builder.
+</Accordion>
+
+## API & integrations
+
+<Accordion title="Where do I find my API key?">
+  Go to **Settings** → **API Keys**. All API keys for your workspace are listed there. If you need a new key, click **Create API Key** — see the [Settings guide](/configuration/settings) for full steps.
+</Accordion>
+
+<Accordion title="Is there a rate limit on the API?">
+  Yes. The standard plan allows **1,000 requests per minute** per workspace. If you exceed this limit, the API returns a `429 Too Many Requests` response with a `Retry-After` header indicating how long to wait. Higher rate limits are available on the Enterprise plan — contact sales to discuss your needs.
+</Accordion>
+
+<Accordion title="Can I use Empower Service with Zapier?">
+  A native Zapier integration is not available yet, but it is on the product roadmap. In the meantime, you can achieve similar automation by using Empower Service **webhooks** to trigger Zapier's catch hooks, or by calling the Empower Service REST API from Zapier's built-in HTTP action. See the [Webhooks guide](/configuration/webhooks) for setup instructions.
+</Accordion>
+
+## Security
+
+<Accordion title="Is my data encrypted?">
+  Yes. All data is encrypted in transit using **TLS 1.3** and encrypted at rest using **AES-256**. This applies to message content, workflow configurations, API keys, and all other workspace data stored by Empower Service.
+</Accordion>
+
+<Accordion title="Where is my data stored?">
+  By default, all workspace data is stored in **US East** (AWS `us-east-1`). If you require data residency in the European Union, an **EU region** deployment is available on the Enterprise plan. Contact [sales@empowerservice.com](mailto:sales@empowerservice.com) to request a region migration.
+</Accordion>
+
+<Accordion title="Can I enforce SSO for my team?">
+  Yes. **SAML 2.0 Single Sign-On (SSO)** is available on the Enterprise plan. Once configured, all members must authenticate through your identity provider (e.g., Okta, Azure AD, Google Workspace) to access the workspace. You can also enforce SSO alongside the Require 2FA setting for layered security.
+</Accordion>

@@ -1,0 +1,87 @@
+---
+title: "Integrations: connect external tools to Empower Service"
+sidebarTitle: "Integrations"
+description: "Integrations connect Empower Service to external tools and services — from AI assistants to ticketing systems and messaging apps."
+---
+
+Integrations connect Empower Service to the external tools and services your team already uses — from AI assistants to ticketing systems and messaging apps. Once an integration is active, you can reference it in workflows, route messages through it, and automate actions across your stack without writing custom glue code.
+
+## Integration types
+
+Empower Service supports four categories of integrations. Each category covers a different part of your service operation.
+
+<Tabs>
+  <Tab title="AI Assistants">
+    AI assistant integrations let you route incoming messages to a language model and return an intelligent, context-aware response automatically.
+
+    **Supported providers:**
+    - **Anthropic Claude** — recommended for most service automation use cases
+    - **OpenAI ChatGPT** — widely used for general-purpose automation
+    - **Google Gemini** — strong for multimodal and document-heavy tasks
+
+    Each AI assistant integration is configured with its own system prompt, routing rules, and fallback behavior. See [AI Connections](/concepts/ai-connections) for a full breakdown.
+  </Tab>
+  <Tab title="Communication">
+    Communication integrations allow Empower Service to receive incoming messages and send outbound notifications through the channels your team and customers already use.
+
+    **Supported tools:**
+    - **Slack** — post messages to channels or DMs; receive slash commands and app mentions
+    - **Microsoft Teams** — send adaptive cards and receive messages from team channels
+    - **Email** — receive inbound emails as messages; send formatted replies
+
+    You can combine communication integrations with AI Connections to build fully automated support or notification pipelines.
+  </Tab>
+  <Tab title="Ticketing">
+    Ticketing integrations let Empower Service create, update, and close tickets in your existing service management tools based on workflow triggers.
+
+    **Supported tools:**
+    - **Jira** — create issues, update fields, transition statuses, and add comments
+    - **Zendesk** — create and update tickets; set priority, assignee, and tags
+    - **ServiceNow** — create incidents and service requests; update CMDB records
+
+    Combine ticketing integrations with AI Connections to automatically triage and categorize incoming requests before a ticket is ever created.
+  </Tab>
+  <Tab title="Webhooks">
+    Webhook integrations give you maximum flexibility — any system that can send an HTTP request can trigger a workflow in Empower Service.
+
+    **How it works:**
+    1. Empower Service generates a unique webhook URL for your workspace.
+    2. Configure your external system to send a `POST` request to that URL when an event occurs.
+    3. Map the incoming payload fields to workflow variables.
+    4. Empower Service processes the payload and executes the workflow.
+
+    Webhooks support custom headers, HMAC signature verification, and payload filtering so you can keep your triggers precise and secure.
+  </Tab>
+</Tabs>
+
+## Integration lifecycle
+
+Every integration in Empower Service goes through the same four-stage lifecycle, regardless of type.
+
+<Steps>
+  <Step title="Add">
+    Navigate to **Workspace → Integrations** and click **Add Integration**. Select the tool or service you want to connect from the catalog.
+  </Step>
+  <Step title="Authenticate">
+    Provide the credentials Empower Service needs to connect on your behalf — this could be an OAuth flow, an API key, or a webhook secret depending on the integration type.
+  </Step>
+  <Step title="Test">
+    Use the built-in connection test to verify that Empower Service can reach the external service with the credentials you provided. The test result shows you exactly what succeeded or failed.
+  </Step>
+  <Step title="Activate">
+    Once the test passes, activate the integration. It is now available to reference in workflows and routing rules across your workspace.
+  </Step>
+</Steps>
+
+## Managing integrations
+
+You can view and manage all active integrations from a single place. Go to **Workspace → Integrations** to see a list of every integration, its current status, and the last time it was used. From this page you can:
+
+- **Re-authenticate** — refresh credentials for integrations that have expired or had their tokens revoked
+- **Edit configuration** — update settings like system prompts, notification targets, or field mappings
+- **Deactivate** — temporarily disable an integration without deleting its configuration
+- **Remove** — permanently delete the integration and all associated credentials from your workspace
+
+<Tip>
+  The most popular integration in Empower Service is the Anthropic Claude AI Connection. For a complete step-by-step walkthrough, see the [Connect Claude guide](/guides/connect-claude).
+</Tip>

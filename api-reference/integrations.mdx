@@ -1,0 +1,213 @@
+---
+title: "REST API endpoints for integrations in Empower Service"
+sidebarTitle: "Integrations"
+description: "Use the Empower Service integrations API to list active integrations and connect new AI, communication, or ticketing tools to your workspace."
+---
+
+The integrations endpoints let you list active integrations and add new ones to your workspace. Integrations connect Empower Service to external tools — from AI assistants like Claude to communication platforms like Slack and ticketing systems. You can manage integrations programmatically to automate onboarding, replicate workspace configurations, or build provisioning pipelines.
+
+---
+
+## GET /integrations
+
+Returns a list of all integrations connected to a workspace. You can optionally filter by integration type to narrow the results.
+
+<ParamField query="workspace_id" type="string" required>
+  The ID of the workspace whose integrations you want to retrieve.
+</ParamField>
+
+<ParamField query="type" type="string">
+  Filters the results to a specific integration category. Accepted values: `ai`, `communication`, `ticketing`.
+</ParamField>
+
+### Example request
+
+```bash curl
+curl "https://api.empowerservice.com/v1/integrations?workspace_id=ws_abc123&type=ai" \
+  -H "Authorization: Bearer es_live_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json"
+```
+
+### Example response
+
+```json
+{
+  "data": [
+    {
+      "id": "int_xyz789",
+      "workspace_id": "ws_abc123",
+      "type": "ai",
+      "name": "Claude Support",
+      "status": "active",
+      "created_at": "2024-01-12T09:00:00Z"
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "per_page": 20,
+    "total": 1,
+    "total_pages": 1
+  }
+}
+```
+
+### Response fields
+
+<ResponseField name="data" type="array">
+  An array of integration objects.
+
+  <Expandable title="Integration object fields">
+    <ResponseField name="id" type="string">
+      The unique identifier for the integration, prefixed with `int_`.
+    </ResponseField>
+
+    <ResponseField name="workspace_id" type="string">
+      The ID of the workspace this integration belongs to.
+    </ResponseField>
+
+    <ResponseField name="type" type="string">
+      The integration type. One of `ai`, `communication`, or `ticketing`.
+    </ResponseField>
+
+    <ResponseField name="name" type="string">
+      The display name for the integration.
+    </ResponseField>
+
+    <ResponseField name="status" type="string">
+      The current connection status. One of `active`, `inactive`, or `error`.
+    </ResponseField>
+
+    <ResponseField name="created_at" type="string">
+      ISO 8601 timestamp indicating when the integration was connected.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+---
+
+## POST /integrations/connect
+
+Connects a new integration to your workspace. The required fields inside the `credentials` object vary depending on the integration `type`.
+
+<ParamField body="workspace_id" type="string" required>
+  The ID of the workspace to connect the integration to.
+</ParamField>
+
+<ParamField body="type" type="string" required>
+  The integration type identifier. Examples: `claude`, `slack`, `zendesk`.
+</ParamField>
+
+<ParamField body="credentials" type="object" required>
+  An object containing the credentials required for the specified integration type. The accepted keys depend on the `type` — see the examples below.
+</ParamField>
+
+<ParamField body="name" type="string">
+  An optional display name for the integration. Defaults to the integration type name if omitted.
+</ParamField>
+
+### Example requests
+
+<Tabs>
+  <Tab title="Claude">
+    Connect an Anthropic Claude AI assistant to power automated responses in your workspace.
+
+    ```json Connect Claude integration
+    {
+      "workspace_id": "ws_abc123",
+      "type": "claude",
+      "name": "Claude Support",
+      "credentials": {
+        "api_key": "sk-ant-xxxxxxxxxxxx",
+        "model": "claude-opus-4-5",
+        "system_prompt": "You are a helpful support assistant."
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="Slack">
+    Connect a Slack workspace to route messages and notifications through Empower Service.
+
+    ```json Connect Slack integration
+    {
+      "workspace_id": "ws_abc123",
+      "type": "slack",
+      "name": "Acme Slack",
+      "credentials": {
+        "bot_token": "xoxb-xxxxxxxxxxxx",
+        "signing_secret": "xxxxxxxxxxxx"
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+### Example curl request
+
+```bash curl
+curl -X POST https://api.empowerservice.com/v1/integrations/connect \
+  -H "Authorization: Bearer es_live_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "workspace_id": "ws_abc123",
+    "type": "claude",
+    "name": "Claude Support",
+    "credentials": {
+      "api_key": "sk-ant-xxxxxxxxxxxx",
+      "model": "claude-opus-4-5",
+      "system_prompt": "You are a helpful support assistant."
+    }
+  }'
+```
+
+### Example response
+
+A `201 Created` response is returned with the newly connected integration object.
+
+```json
+{
+  "data": {
+    "id": "int_xyz789",
+    "workspace_id": "ws_abc123",
+    "type": "ai",
+    "name": "Claude Support",
+    "status": "active",
+    "created_at": "2024-01-15T10:00:00Z"
+  }
+}
+```
+
+### Response fields
+
+<ResponseField name="data" type="object">
+  The newly created integration object.
+
+  <Expandable title="Integration object fields">
+    <ResponseField name="id" type="string">
+      The unique identifier for the integration, prefixed with `int_`.
+    </ResponseField>
+
+    <ResponseField name="workspace_id" type="string">
+      The ID of the workspace this integration was connected to.
+    </ResponseField>
+
+    <ResponseField name="type" type="string">
+      The broad category of the integration (`ai`, `communication`, or `ticketing`).
+    </ResponseField>
+
+    <ResponseField name="name" type="string">
+      The display name of the integration.
+    </ResponseField>
+
+    <ResponseField name="status" type="string">
+      The connection status immediately after creation. Typically `active`, but may be `inactive` if additional verification is pending.
+    </ResponseField>
+
+    <ResponseField name="created_at" type="string">
+      ISO 8601 timestamp indicating when the integration was connected.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<Note>
+  Credentials are encrypted at rest using AES-256 and are **never returned** in any API response. To update credentials for an existing integration, delete it and reconnect with the new credentials.
+</Note>

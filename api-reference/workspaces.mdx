@@ -1,0 +1,170 @@
+---
+title: "REST API endpoints for workspaces in Empower Service"
+sidebarTitle: "Workspaces"
+description: "Use the Empower Service workspaces API to list all workspaces your API key can access and programmatically create new ones."
+---
+
+The workspaces endpoints let you list and create workspaces programmatically. A workspace is the top-level container for your team's integrations, channels, members, and workflows in Empower Service. Each API key is scoped to a specific workspace or set of workspaces, so the results you receive reflect your key's permissions.
+
+---
+
+## GET /workspaces
+
+Returns a paginated list of all workspaces the authenticated API key has access to.
+
+<ParamField query="page" type="integer">
+  The page number to retrieve. Defaults to `1`.
+</ParamField>
+
+<ParamField query="per_page" type="integer">
+  The number of workspaces to return per page. Defaults to `20`, maximum `100`.
+</ParamField>
+
+### Example request
+
+```bash curl
+curl https://api.empowerservice.com/v1/workspaces?page=1&per_page=20 \
+  -H "Authorization: Bearer es_live_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json"
+```
+
+### Example response
+
+```json
+{
+  "data": [
+    {
+      "id": "ws_abc123",
+      "name": "Acme Support",
+      "created_at": "2024-01-10T08:00:00Z",
+      "member_count": 5
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "per_page": 20,
+    "total": 1,
+    "total_pages": 1
+  }
+}
+```
+
+### Response fields
+
+<ResponseField name="data" type="array">
+  An array of workspace objects.
+
+  <Expandable title="Workspace object fields">
+    <ResponseField name="id" type="string">
+      The unique identifier for the workspace, prefixed with `ws_`.
+    </ResponseField>
+
+    <ResponseField name="name" type="string">
+      The display name of the workspace.
+    </ResponseField>
+
+    <ResponseField name="created_at" type="string">
+      ISO 8601 timestamp indicating when the workspace was created.
+    </ResponseField>
+
+    <ResponseField name="member_count" type="integer">
+      The number of members currently in the workspace.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="meta" type="object">
+  Pagination metadata for the response.
+
+  <Expandable title="Meta object fields">
+    <ResponseField name="page" type="integer">
+      The current page number.
+    </ResponseField>
+
+    <ResponseField name="per_page" type="integer">
+      The number of results per page.
+    </ResponseField>
+
+    <ResponseField name="total" type="integer">
+      The total number of workspaces across all pages.
+    </ResponseField>
+
+    <ResponseField name="total_pages" type="integer">
+      The total number of pages available.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+---
+
+## POST /workspaces
+
+Creates a new workspace under the authenticated account. The API key used to make this request is automatically granted owner-level access to the new workspace.
+
+<ParamField body="name" type="string" required>
+  The display name for the new workspace. Must be between 1 and 100 characters.
+</ParamField>
+
+<ParamField body="description" type="string">
+  An optional description for the workspace. Useful for distinguishing workspaces in multi-tenant or departmental setups.
+</ParamField>
+
+### Example request
+
+```bash curl
+curl -X POST https://api.empowerservice.com/v1/workspaces \
+  -H "Authorization: Bearer es_live_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Acme Support",
+    "description": "Customer support workspace for Acme Corp"
+  }'
+```
+
+### Example response
+
+A `201 Created` response is returned with the newly created workspace object.
+
+```json
+{
+  "data": {
+    "id": "ws_abc123",
+    "name": "Acme Support",
+    "description": "Customer support workspace for Acme Corp",
+    "created_at": "2024-01-15T10:00:00Z",
+    "member_count": 1
+  }
+}
+```
+
+### Response fields
+
+<ResponseField name="data" type="object">
+  The newly created workspace object.
+
+  <Expandable title="Workspace object fields">
+    <ResponseField name="id" type="string">
+      The unique identifier for the workspace, prefixed with `ws_`.
+    </ResponseField>
+
+    <ResponseField name="name" type="string">
+      The display name you provided for the workspace.
+    </ResponseField>
+
+    <ResponseField name="description" type="string">
+      The description you provided, or `null` if none was given.
+    </ResponseField>
+
+    <ResponseField name="created_at" type="string">
+      ISO 8601 timestamp indicating when the workspace was created.
+    </ResponseField>
+
+    <ResponseField name="member_count" type="integer">
+      The number of members currently in the workspace. Starts at `1` (the creator).
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<Note>
+  After creating a workspace, you can configure integrations and invite team members from the dashboard or via the [Integrations API](/api-reference/integrations).
+</Note>

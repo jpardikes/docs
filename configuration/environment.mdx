@@ -1,0 +1,60 @@
+---
+title: "Use environment-specific API keys in Empower Service"
+sidebarTitle: "Environments"
+description: "Work safely with separate live and test environments in Empower Service — develop and test automations without affecting production data."
+---
+
+Empower Service provides separate live and test environments so you can develop and test automations without affecting production data or triggering real AI API calls. Each environment has its own API keys, and requests made with a test key are completely isolated from your live workspace.
+
+## Live vs. test environment
+
+The two environments differ in a few important ways:
+
+| Feature | Live | Test |
+|---|---|---|
+| API key prefix | `es_live_` | `es_test_` |
+| Real AI requests | ✓ | ✗ (mocked) |
+| Webhook deliveries | ✓ | ✗ |
+| Billed usage | ✓ | ✗ |
+| Data persistence | ✓ | Temporary |
+
+Use test mode for all development, automated testing, and CI/CD pipelines. Switch to live only when you are ready to process real traffic.
+
+## Switching environments
+
+A toggle in the top bar of the dashboard lets you switch between Live and Test at any time. When you switch environments, the dashboard updates to show only the data and keys associated with that environment — workflows, activity logs, and webhook endpoints are all scoped per environment. Your environment selection persists across sessions.
+
+## Using test keys in code
+
+To point your code at the test environment, replace your live API key with a test key. The API base URL remains the same; Empower Service determines the target environment from the key prefix.
+
+```bash
+curl https://api.empowerservice.com/v1/workspaces \
+  -H "Authorization: Bearer es_test_xxxxxxxxxxxx"
+```
+
+No other changes are required — all endpoints, request shapes, and response schemas are identical between environments.
+
+## Test mode behavior
+
+When you authenticate with a test key, Empower Service behaves differently in several ways:
+
+- **AI responses are mocked** — Requests to connected AI providers (Claude, ChatGPT, Gemini) return canned responses instead of hitting the real APIs. This keeps test runs fast and free.
+- **Webhooks are logged, not delivered** — Events are recorded in the Delivery Logs under **Settings → Webhooks**, but no HTTP requests are sent to your endpoint URLs.
+- **No rate limits** — Test mode has no per-minute request cap, so you can run integration test suites freely without throttling.
+- **Data is reset periodically** — Test environment data (messages, workflow runs, activity logs) is purged on a rolling basis. Do not rely on test data for long-term records.
+
+<Note>
+  Test keys are safe to commit to CI/CD environment configuration. They carry no billing risk and cannot affect your live workspace data. Never commit live keys (`es_live_`) to version control.
+</Note>
+
+<Tip>
+  Store both keys in environment variables and load them based on your deployment target. This keeps secrets out of your codebase and makes it easy to promote code from test to production without any changes:
+
+  ```bash .env
+  EMPOWER_API_KEY=es_live_xxxxxxxxxxxx
+  EMPOWER_TEST_KEY=es_test_xxxxxxxxxxxx
+  ```
+
+  Reference the appropriate variable in your app — for example, `process.env.EMPOWER_TEST_KEY` during development and `process.env.EMPOWER_API_KEY` in production.
+</Tip>

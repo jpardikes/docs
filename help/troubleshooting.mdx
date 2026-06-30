@@ -1,0 +1,111 @@
+---
+title: "Troubleshoot common Empower Service issues"
+sidebarTitle: "Troubleshooting"
+description: "Step-by-step fixes for the most common Empower Service issues — authentication errors, AI connection problems, webhook failures, and more."
+---
+
+This guide covers the most common issues encountered with Empower Service and how to resolve them. Each section walks you through the likely causes and a concrete set of steps to fix the problem. If these steps don't resolve your issue, see the [Still need help?](#still-need-help) section at the bottom of this page.
+
+## Authentication issues
+
+<Accordion title="401 Unauthorized">
+  A `401 Unauthorized` response means the API could not authenticate your request. Common causes include a missing header, incorrect key format, or a revoked key.
+
+  **Steps to fix:**
+
+  1. Confirm your request includes the `Authorization` header with the exact format `Bearer YOUR_KEY` — note the space between `Bearer` and the key value:
+     ```bash
+     curl https://api.empowerservice.com/v1/workspaces \
+       -H "Authorization: Bearer es_live_xxxxxxxxxxxx"
+     ```
+  2. Open **Settings → API Keys** and verify the key you're using is listed and has not been deleted.
+  3. Check whether the key was recently rotated or revoked by another workspace admin. If so, create a new key and update your application.
+  4. Make sure you are using a key that matches the target environment — a test key (`es_test_`) will not work against live resources and vice versa.
+</Accordion>
+
+<Accordion title="403 Forbidden">
+  A `403 Forbidden` response means your API key was authenticated successfully, but it does not have permission to perform the requested action.
+
+  **Steps to fix:**
+
+  1. Review the scopes or permissions associated with the key in **Settings → API Keys**. If the key was created with restricted scopes, it may not have access to the resource you are trying to reach.
+  2. If your workspace enforces **Allowed IP ranges**, confirm the request is originating from an IP address within the permitted ranges. Requests from blocked IPs receive a `403` even with a valid key.
+  3. If the issue persists, create a new API key with the appropriate permissions and test again to rule out a configuration error on the existing key.
+</Accordion>
+
+## AI connection issues
+
+<Accordion title="Claude is not responding">
+  If workflows that use Claude are stalling, timing out, or returning errors, work through the following steps:
+
+  1. Go to **Integrations** in the left sidebar and check the status of your Anthropic connection. A red or yellow status indicator suggests a configuration problem.
+  2. Navigate to [console.anthropic.com](https://console.anthropic.com) and verify your Anthropic API key is active, has sufficient credits, and has not hit its usage limit.
+  3. Check the Anthropic service status page at [status.anthropic.com](https://status.anthropic.com) for any ongoing incidents or degraded performance that could explain the issue.
+  4. Go to **Empower Service → Activity** and open the error logs for the affected workflow run. The `error_message` field in the log entry often contains the exact error returned by Anthropic's API (e.g., `insufficient_quota` or `invalid_api_key`).
+</Accordion>
+
+<Accordion title="AI responses are slow">
+  Slow AI responses are usually caused by model latency, high load on the AI provider, or network conditions between Empower Service and the provider.
+
+  **Steps to fix:**
+
+  1. **Switch to a faster model** — If you are using Claude 3.5 Sonnet or a large model, try switching the workflow to `claude-haiku-3-5` (Claude 3.5 Haiku), which offers significantly lower latency for most tasks. Update the model in your workflow's AI action settings.
+  2. **Check Anthropic API latency** — Visit [status.anthropic.com](https://status.anthropic.com) to see if there is elevated latency or a degraded API incident in progress.
+  3. **Review your workflow complexity** — Workflows with long conversation histories or very large system prompts send more tokens per request, increasing response time. Trim system prompts and limit the number of history turns passed to the model.
+</Accordion>
+
+## Webhook issues
+
+<Accordion title="Webhooks are not being delivered">
+  If your server is not receiving webhook events, check the following:
+
+  1. **Verify the endpoint URL** — Confirm the URL registered in **Settings → Webhooks** is correct, uses **HTTPS**, and is publicly reachable from the internet. Localhost URLs and private network addresses will not work in the live environment.
+  2. **Check the response your endpoint returns** — Empower Service expects a `2xx` status code within 10 seconds. Use a tool like [webhook.site](https://webhook.site) or `ngrok` to inspect what your endpoint is returning.
+  3. **Review Delivery Logs** — Go to **Settings → Webhooks → Delivery Logs** and find the relevant event. The log shows the HTTP status code returned by your server, the response body, and the delivery attempt timestamps. Error details here will point to the exact failure.
+  4. **Check your firewall rules** — Ensure your server's firewall allows inbound HTTPS traffic from Empower Service's IP ranges, which are listed in **Settings → Webhooks**.
+</Accordion>
+
+<Accordion title="Webhook signature verification fails">
+  If your signature verification logic is rejecting valid Empower Service requests, the most common cause is using the wrong input to compute the HMAC.
+
+  **Steps to fix:**
+
+  1. **Use the raw request body** — The signature is computed over the raw bytes of the HTTP request body. If you parse the JSON first (e.g., with `request.json()` in Flask or `req.body` in Express after a JSON body-parser middleware), the whitespace or key ordering may differ from what Empower Service sent. Read the body as raw bytes before parsing.
+  2. **Check for secret rotation** — Go to **Settings → Webhooks**, select your endpoint, and confirm you are using the current signing secret. If the secret was rotated (either manually or after a suspected compromise), update your application with the new value.
+  3. **Verify the comparison function** — Always use a constant-time comparison (e.g., `hmac.compare_digest` in Python, `crypto.timingSafeEqual` in Node.js) rather than `===`. See the [Webhooks guide](/configuration/webhooks#verify-webhook-signatures) for a reference implementation.
+</Accordion>
+
+## Workflow issues
+
+<Accordion title="Workflow is not triggering">
+  If a workflow is not starting when you expect it to, work through these checks:
+
+  1. **Confirm the workflow is active** — Open the workflow in the Workflows builder and check that the status toggle in the top-right corner is set to **Active**. Draft and paused workflows do not process incoming events.
+  2. **Review your trigger conditions** — Overly restrictive trigger conditions (e.g., keyword filters, specific channel requirements, or sender filters) can silently prevent a workflow from starting. Temporarily broaden the conditions to test whether the workflow fires.
+  3. **Check the activity log** — Go to **Empower Service → Activity** and filter by the workflow name. If the workflow was evaluated but skipped, the log entry will explain which condition was not met.
+</Accordion>
+
+<Accordion title="Workflow completes but no reply is sent">
+  If a workflow runs to completion but the customer or channel does not receive a reply, the most likely cause is a missing or misconfigured **Reply to User** action.
+
+  **Steps to fix:**
+
+  1. Open the workflow in the builder and scroll through every step in the flow.
+  2. Confirm there is a **Reply to User** action placed _after_ the AI action that generates the response. The AI action produces the text, but only the Reply to User action delivers it to the channel.
+  3. Check that the Reply to User action is not inside a branch that evaluates to false for the messages you are testing with.
+  4. Review the workflow's Activity log entry to see which steps executed and whether any step was skipped or returned an error.
+</Accordion>
+
+## Still need help?
+
+If you've worked through the steps above and the issue persists, the support team is ready to help.
+
+<CardGroup cols={1}>
+  <Card
+    title="Contact Empower Service Support"
+    icon="envelope"
+    href="mailto:support@empowerservice.com"
+  >
+    Email [support@empowerservice.com](mailto:support@empowerservice.com) with your **workspace ID** (found in **Settings → General**) and a description of the issue, including any relevant error messages, affected workflow names, and the steps you have already tried. The more detail you provide, the faster the team can help.
+  </Card>
+</CardGroup>

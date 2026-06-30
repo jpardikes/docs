@@ -1,0 +1,109 @@
+---
+title: Automate workflows with Empower Service triggers and actions
+sidebarTitle: Automate Workflows
+description: Build automation workflows using triggers and actions to route messages, call AI integrations, create tickets, and respond to users automatically.
+---
+
+Workflows in Empower Service let you automate repetitive tasks by defining triggers — what starts a workflow — and actions — what the workflow does in response. Once a workflow is active, it runs automatically in the background, handling work without any manual intervention from your team. This guide walks you through building your first workflow.
+
+## Workflow basics
+
+Every workflow is made up of two parts: a **trigger** and one or more **actions**.
+
+**Triggers** define the event that starts a workflow. Available trigger types include:
+
+- **Incoming message** — fires when a new message arrives on a connected channel
+- **Webhook event** — fires when an external system sends a POST request to your workspace webhook URL
+- **Scheduled time** — fires on a recurring schedule (e.g., every hour, or daily at 9 AM)
+- **Manual trigger** — fires when a team member starts the workflow by hand from the dashboard
+
+**Actions** define what happens after the trigger fires. Available action types include:
+
+- **Send to AI** — forwards the triggering message or data to a connected AI integration like Claude
+- **Reply to user** — sends a message back to the person who initiated the conversation
+- **Create ticket** — opens a new support ticket in your connected ticketing system
+- **Send notification** — dispatches an alert via email, Slack, or webhook
+- **Call webhook** — sends an HTTP POST request to any external endpoint
+
+You can chain multiple actions together in a single workflow, and each action runs in sequence.
+
+## Create a workflow
+
+<Steps>
+  <Step title="Navigate to Workflows">
+    Navigate to **Workflows** in your workspace sidebar.
+  </Step>
+  <Step title="Create a new workflow">
+    Click **New Workflow** and give it a descriptive name so your team can identify it at a glance.
+  </Step>
+  <Step title="Add a trigger">
+    Click **Add Trigger** and choose a trigger type. For an AI-powered support workflow, select **Incoming Message**.
+  </Step>
+  <Step title="Configure trigger conditions">
+    Set conditions to filter which events fire this trigger. For example, set the condition to "message contains `billing question`" to only activate the workflow for relevant messages.
+  </Step>
+  <Step title="Add a Send to AI action">
+    Click **Add Action** and choose **Send to AI Connection**.
+  </Step>
+  <Step title="Select your Claude connection">
+    Select your Claude connection from the list of available AI connections. If you haven't connected Claude yet, see the [Connect Claude guide](/guides/connect-claude).
+  </Step>
+  <Step title="Add a Reply to User action">
+    Click **Add Action** again and choose **Reply to User**. This action takes Claude's generated response and sends it back to the person who triggered the workflow.
+  </Step>
+  <Step title="Save and activate">
+    Click **Save and Activate**. Your workflow is now live and will process matching events automatically.
+  </Step>
+</Steps>
+
+## Example: AI-powered support workflow
+
+One of the most common patterns in Empower Service is a fully automated AI support loop. Here's how it works end to end:
+
+1. A customer sends a message to your support channel.
+2. Empower Service detects the incoming message and matches it to the workflow trigger.
+3. The message is forwarded to your Claude connection as a **Send to AI** action.
+4. Claude reads the message, applies your system prompt, and generates a response.
+5. The **Reply to User** action sends Claude's response back to the customer.
+
+The customer receives a helpful, context-aware reply in seconds — no human intervention required for routine requests. Complex or ambiguous requests can be escalated to a human agent using a conditional action or by instructing Claude in your system prompt to flag them.
+
+The workflow definition below shows how this pattern looks as a JSON object, which you can use with the Empower Service API to create or update workflows programmatically.
+
+<CodeGroup>
+```json workflow.json
+{
+  "name": "AI Support Workflow",
+  "trigger": {
+    "type": "incoming_message",
+    "conditions": [{ "field": "channel", "equals": "support" }]
+  },
+  "actions": [
+    { "type": "send_to_ai", "integration": "claude-main" },
+    { "type": "reply_to_user" }
+  ]
+}
+```
+</CodeGroup>
+
+## Workflow status
+
+Each workflow can be in one of three states:
+
+<CardGroup cols={3}>
+  <Card title="Active" icon="circle-check">
+    The workflow is running and will process matching trigger events in real time.
+  </Card>
+  <Card title="Paused" icon="circle-pause">
+    The workflow is temporarily disabled. Trigger events are not processed, but the configuration is preserved.
+  </Card>
+  <Card title="Draft" icon="pencil">
+    The workflow has been created but never activated. Use drafts to build and review a workflow before going live.
+  </Card>
+</CardGroup>
+
+To change a workflow's status, open it from the **Workflows** list and use the status toggle in the top-right corner of the editor. You can pause a workflow at any time without losing your trigger or action configuration.
+
+<Tip>
+  Use **Test Mode** to run a workflow against a sample event without affecting live data or sending real messages to users. In the workflow editor, click **Test** and provide a sample payload to see exactly how each action would execute.
+</Tip>

@@ -1,0 +1,96 @@
+---
+title: "Authenticate with Empower Service API using API keys"
+sidebarTitle: "Authentication"
+description: "Learn how to generate API keys, pass them in request headers, understand key types, and keep your credentials secure in every environment."
+---
+
+Empower Service uses API keys to authenticate every request to the REST API. You include your key in the `Authorization` header of each HTTP request — there are no sessions, no OAuth flows, and no cookies required for server-to-server communication. Keep your keys secret and rotate them regularly to maintain a strong security posture.
+
+## Getting your API key
+
+Generate an API key directly from your workspace settings.
+
+<Steps>
+  <Step title="Open API Keys settings">
+    Log in to your workspace at [app.empowerservice.com](https://app.empowerservice.com), click **Settings** in the left sidebar, then select **API Keys**.
+  </Step>
+  <Step title="Create a new key">
+    Click **Create API Key**. Enter a descriptive name that identifies where the key will be used — for example, `production-server`, `staging-tests`, or `local-dev`.
+  </Step>
+  <Step title="Copy and store the key">
+    Click **Generate**. Copy the key from the dialog and store it in a secure location such as a password manager or secrets manager.
+
+    <Warning>
+      Your API key is displayed **only once**, immediately after creation. Empower Service does not store the raw key value — if you close the dialog without copying it, you must revoke the key and create a new one.
+    </Warning>
+  </Step>
+</Steps>
+
+## Using your API key
+
+Pass your API key in the `Authorization` header of every request using the `Bearer` scheme:
+
+```
+Authorization: Bearer <your-api-key>
+```
+
+Here's a complete example that retrieves your workspace list:
+
+```bash
+curl https://api.empowerservice.com/v1/workspaces \
+  -H "Authorization: Bearer es_live_xxxxxxxxxxxx"
+```
+
+Every endpoint in the Empower Service API requires this header. Requests made without a valid key return a `401 Unauthorized` response.
+
+## API key types
+
+Empower Service issues two categories of API key, distinguished by their prefix.
+
+| Key type | Prefix | Purpose |
+|---|---|---|
+| **Live key** | `es_live_` | For production use. Actions taken with a live key affect real data, trigger live workflows, and count toward your plan limits. |
+| **Test key** | `es_test_` | For development and testing. Test keys operate in an isolated sandbox — no real data is modified and no external integrations are triggered. |
+
+Use test keys during local development and in CI/CD pipelines. Switch to a live key only when deploying to production.
+
+## Key security
+
+<Warning>
+  Never share your API key publicly or commit it to source control. If a key is exposed in a Git repository, a log file, or a public forum, treat it as compromised and rotate it immediately.
+</Warning>
+
+Follow these practices to keep your keys secure:
+
+- **Use environment variables.** Read your API key from the environment at runtime rather than hard-coding it in your source files.
+
+  ```bash
+  export EMPOWER_API_KEY="es_live_xxxxxxxxxxxx"
+  ```
+
+  ```python Python
+  import os
+  import requests
+
+  api_key = os.environ["EMPOWER_API_KEY"]
+  headers = {"Authorization": f"Bearer {api_key}"}
+  response = requests.get("https://api.empowerservice.com/v1/workspaces", headers=headers)
+  ```
+
+- **Scope keys by environment.** Maintain separate keys for local development, staging, and production so a leaked dev key never touches production data.
+- **Rotate keys periodically.** Even if you have no reason to suspect a key is compromised, rotating keys on a regular schedule limits the window of exposure.
+- **Revoke unused keys.** Delete any key that is no longer in active use. Dormant keys are an unnecessary attack surface.
+
+## Authentication errors
+
+The API returns standard HTTP status codes when a request fails authentication or authorization.
+
+| HTTP status | Error | Meaning |
+|---|---|---|
+| `401 Unauthorized` | `invalid_api_key` | The `Authorization` header is missing, malformed, or contains an invalid key. Verify that you copied the full key and formatted the header correctly. |
+| `403 Forbidden` | `insufficient_permissions` | The API key is valid but does not have permission to perform this action. Check that the key's scope includes the endpoint you're calling. |
+| `429 Too Many Requests` | `rate_limit_exceeded` | Your key has exceeded the rate limit for your plan. Slow down your request rate or contact support to discuss a plan upgrade. |
+
+<Note>
+  To rotate a compromised or expired key, go to **Settings → API Keys**, find the key you want to remove, and click **Revoke**. The key is invalidated immediately. Then click **Create API Key** to generate a replacement and update your environment variables or secrets manager with the new value.
+</Note>

@@ -1,0 +1,77 @@
+---
+title: "Configure workspace settings in Empower Service"
+sidebarTitle: "Settings"
+description: "Control your workspace name, branding, security options, and API keys from one central settings page in Empower Service."
+---
+
+The Settings page lets you control your workspace name, branding, security options, and integrations from one place. Whether you need to update contact details, enforce two-factor authentication, or rotate API keys, every workspace-level configuration lives here.
+
+## General settings
+
+These options define the basic identity and defaults of your workspace.
+
+- **Workspace name and description** — The name shown across the dashboard, emails, and API responses. Add a short description so teammates understand the workspace's purpose at a glance.
+- **Workspace avatar / logo** — Upload a square image (PNG or SVG, at least 256×256 px) to brand the workspace in the sidebar and outbound notifications.
+- **Default language and timezone** — Sets the locale used for date formatting in reports and the timezone applied to scheduled workflows and activity timestamps.
+- **Contact email** — The address Empower Service uses for system notifications, billing alerts, and security emails. This should be a monitored inbox, not a personal address.
+
+## Security settings
+
+Use these controls to harden access to your workspace.
+
+- **Require 2FA for all members** — Toggle this on to force every member to enroll in two-factor authentication before they can access the workspace. Members who haven't enrolled yet are locked out until they complete setup.
+- **Allowed IP ranges** — Restrict API and dashboard access to specific IP addresses or CIDR ranges (e.g., `203.0.113.0/24`). Requests from outside the allowed ranges receive a `403 Forbidden` response.
+- **Session timeout** — Controls how long an inactive browser session stays logged in before requiring re-authentication. The default is 24 hours; you can set this as low as 15 minutes for higher-security environments.
+
+## API keys
+
+API keys authenticate your server-side requests to the Empower Service API. You can create as many keys as you need and scope them to different environments or services.
+
+<Steps>
+  <Step title="Open API Keys">
+    Go to **Settings** → **API Keys** in the left sidebar.
+  </Step>
+  <Step title="Create a new key">
+    Click **Create API Key** in the top-right corner of the page.
+  </Step>
+  <Step title="Name the key">
+    Give the key a descriptive name that identifies where it will be used — for example, `Production Backend` or `CI Pipeline`. A clear name makes it easier to audit and revoke keys later.
+  </Step>
+  <Step title="Copy the key">
+    Click **Create** and copy the key immediately. For security reasons, Empower Service will **not** display the full key again after you close this dialog.
+  </Step>
+  <Step title="Use the key in your requests">
+    Pass the key in the `Authorization` header of every API request:
+
+    ```bash
+    curl https://api.empowerservice.com/v1/workspaces \
+      -H "Authorization: Bearer YOUR_API_KEY"
+    ```
+  </Step>
+</Steps>
+
+<Warning>
+  Deleting an API key is immediate and irreversible. Any application or service using that key will instantly lose access and begin receiving `401 Unauthorized` errors. Rotate the key by creating a new one and updating your apps before deleting the old key.
+</Warning>
+
+## Danger zone
+
+The Danger zone section at the bottom of Settings allows you to permanently delete your workspace.
+
+<Warning>
+  Workspace deletion is **permanent and cannot be undone**. All data — including messages, workflows, integrations, API keys, and member records — is immediately and irreversibly removed. Export any data you need before proceeding. To confirm deletion, you must type your workspace name and click **Delete Workspace**.
+</Warning>
+
+To delete your workspace:
+
+<Steps>
+  <Step title="Open Settings">
+    Go to **Settings** → **General**.
+  </Step>
+  <Step title="Scroll to Danger zone">
+    Scroll to the bottom of the General settings page to find the **Danger zone** section.
+  </Step>
+  <Step title="Initiate deletion">
+    Click **Delete Workspace** and follow the confirmation prompt.
+  </Step>
+</Steps>

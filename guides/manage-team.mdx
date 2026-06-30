@@ -1,0 +1,82 @@
+---
+title: Manage team members and roles in Empower Service
+sidebarTitle: Manage Team
+description: Learn how to invite team members, assign roles with the right permissions, manage pending invitations, and remove workspace access in Empower Service.
+---
+
+Empower Service workspaces support multiple team members, each assigned a role that controls what they can see and do. Whether you're onboarding a new colleague or tightening access for a contractor, this guide covers inviting members, assigning roles, adjusting permissions, and removing access when it's no longer needed.
+
+## Invite a team member
+
+<Steps>
+  <Step title="Open Members settings">
+    Go to **Settings** → **Members** in your workspace.
+  </Step>
+  <Step title="Start the invitation">
+    Click **Invite Member** in the top-right corner of the Members page.
+  </Step>
+  <Step title="Enter an email address">
+    Type the person's email address into the invite form.
+  </Step>
+  <Step title="Select a role">
+    Choose a role from the dropdown: **Owner**, **Admin**, **Member**, or **Viewer**. See the [Roles and permissions](#roles-and-permissions) section below to understand what each role can access.
+  </Step>
+  <Step title="Send the invite">
+    Click **Send Invite**. The person receives an email with a link to join the workspace. The invite remains valid for 72 hours.
+  </Step>
+</Steps>
+
+## Roles and permissions
+
+Roles determine what each team member can do inside your workspace. Assign the least-privileged role that meets the person's needs.
+
+| Role | Manage Members | Manage Integrations | View Workflows | Edit Workflows | Billing |
+|---|---|---|---|---|---|
+| Owner | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Admin | ✓ | ✓ | ✓ | ✓ | ✗ |
+| Member | ✗ | ✗ | ✓ | ✓ | ✗ |
+| Viewer | ✗ | ✗ | ✓ | ✗ | ✗ |
+
+<Accordion title="Role descriptions">
+  **Owner** — Full control over the workspace, including billing and the ability to transfer or delete the workspace. Each workspace has exactly one Owner.
+
+  **Admin** — Can manage team members and integrations, and build or edit workflows. Admins cannot access billing settings.
+
+  **Member** — Can view and edit workflows but cannot manage team access or integrations. Best for engineers and operators who build automation day to day.
+
+  **Viewer** — Read-only access to workflows. Useful for stakeholders who need visibility without the ability to make changes.
+</Accordion>
+
+## Change a member's role
+
+You can update a team member's role at any time without removing and re-inviting them:
+
+1. Go to **Settings** → **Members**.
+2. Click the member's name to open their profile.
+3. Select a new role from the **Role** dropdown.
+4. The change takes effect immediately — no confirmation email is sent.
+
+## Remove a member
+
+To revoke a team member's access to the workspace:
+
+1. Go to **Settings** → **Members**.
+2. Click the member's name to open their profile.
+3. Click **Remove from workspace** at the bottom of the page.
+
+<Warning>
+  Removing a member revokes their access immediately. They will be signed out of the workspace on their next page load and will not be able to rejoin without a new invitation. Any workflows or integrations they created remain intact — ownership is not transferred automatically.
+</Warning>
+
+## Pending invitations
+
+Invitations that haven't been accepted yet appear in the **Pending Invitations** section at the bottom of the Members page. From there you can:
+
+- **Resend** an invitation if the original email was lost or expired
+- **Revoke** an invitation to cancel access before the person accepts
+
+To resend, click the **···** menu next to the pending invite and select **Resend Invitation**. A fresh email with a new 72-hour link is sent to the address on file.
+
+<Note>
+  The number of members you can add to a workspace depends on your current plan. If you've reached your member limit, upgrade your plan in **Settings** → **Billing** before sending new invitations.
+</Note>

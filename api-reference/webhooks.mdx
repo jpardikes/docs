@@ -1,0 +1,141 @@
+---
+title: "REST API endpoints for webhooks in Empower Service"
+sidebarTitle: "Webhooks"
+description: "Use the Empower Service webhooks API to register HTTPS endpoints, subscribe to workspace events, and delete webhook subscriptions programmatically."
+---
+
+The webhooks API lets you programmatically register and manage webhook endpoints for your workspace. When you create a webhook, Empower Service sends an HTTP `POST` request to your endpoint URL each time a subscribed event occurs — allowing you to react to messages, workflow completions, and other activity in real time without polling the API. You can also manage webhooks from the **Settings → Webhooks** section of your workspace dashboard.
+
+---
+
+## POST /webhooks
+
+Creates a new webhook endpoint and subscribes it to the specified event types. Empower Service will deliver a signed `POST` request to your URL each time one of the subscribed events fires.
+
+<ParamField body="workspace_id" type="string" required>
+  The ID of the workspace to create the webhook for.
+</ParamField>
+
+<ParamField body="url" type="string" required>
+  The destination URL for webhook event deliveries. Must be a publicly accessible HTTPS endpoint. HTTP URLs are not accepted.
+</ParamField>
+
+<ParamField body="events" type="array" required>
+  An array of event type strings to subscribe this webhook to. At least one event is required. See the [Webhook event types](#webhook-event-types) section below for all available values.
+</ParamField>
+
+<ParamField body="description" type="string">
+  An optional human-readable description for the webhook. Useful for identifying the endpoint's purpose when multiple webhooks are registered.
+</ParamField>
+
+### Example request
+
+```bash curl
+curl -X POST https://api.empowerservice.com/v1/webhooks \
+  -H "Authorization: Bearer es_live_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "workspace_id": "ws_abc123",
+    "url": "https://yourapp.com/webhooks/empower",
+    "events": ["message.received", "workflow.completed"],
+    "description": "Production event handler"
+  }'
+```
+
+### Example response
+
+A `201 Created` response is returned with the new webhook object, including a `secret` used to verify incoming payloads.
+
+```json
+{
+  "data": {
+    "id": "wh_def456",
+    "workspace_id": "ws_abc123",
+    "url": "https://yourapp.com/webhooks/empower",
+    "events": ["message.received", "workflow.completed"],
+    "description": "Production event handler",
+    "secret": "whsec_xxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "created_at": "2024-01-15T11:00:00Z"
+  }
+}
+```
+
+### Response fields
+
+<ResponseField name="data" type="object">
+  The newly created webhook object.
+
+  <Expandable title="Webhook object fields">
+    <ResponseField name="id" type="string">
+      The unique identifier for the webhook, prefixed with `wh_`.
+    </ResponseField>
+
+    <ResponseField name="workspace_id" type="string">
+      The ID of the workspace this webhook belongs to.
+    </ResponseField>
+
+    <ResponseField name="url" type="string">
+      The HTTPS endpoint URL that will receive event deliveries.
+    </ResponseField>
+
+    <ResponseField name="events" type="array">
+      The list of event types this webhook is subscribed to.
+    </ResponseField>
+
+    <ResponseField name="description" type="string">
+      The description you provided, or `null` if none was given.
+    </ResponseField>
+
+    <ResponseField name="secret" type="string">
+      A signing secret used to verify that incoming requests originate from Empower Service. Use this to validate the `X-Empower-Signature` header on each delivery.
+    </ResponseField>
+
+    <ResponseField name="created_at" type="string">
+      ISO 8601 timestamp indicating when the webhook was created.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<Warning>
+  The `secret` is returned **only once** at creation time and cannot be retrieved again. Store it immediately in a secure location such as your secrets manager or environment variables. If you lose it, delete the webhook and create a new one.
+</Warning>
+
+---
+
+## DELETE /webhooks/{id}
+
+Permanently deletes a webhook endpoint. Empower Service will stop sending events to the associated URL immediately. This action cannot be undone.
+
+<ParamField path="id" type="string" required>
+  The unique webhook ID (e.g., `wh_def456`) to delete.
+</ParamField>
+
+### Example request
+
+```bash curl
+curl -X DELETE https://api.empowerservice.com/v1/webhooks/wh_def456 \
+  -H "Authorization: Bearer es_live_xxxxxxxxxxxx"
+```
+
+### Response
+
+A successful deletion returns `204 No Content` with an empty body. If the webhook ID does not exist or belongs to a different workspace, the API returns `404 Not Found`.
+
+---
+
+## Webhook event types
+
+The table below describes all available event types you can subscribe to when creating a webhook.
+
+| Event type | Trigger |
+|------------|---------|
+| `message.received` | Fired when a new message arrives in any channel in the workspace |
+| `message.replied` | Fired when a message has been processed and an AI response is ready |
+| `workflow.completed` | Fired when a workflow run finishes successfully |
+| `workflow.error` | Fired when a workflow run fails or encounters an unhandled error |
+| `integration.disconnected` | Fired when a connected integration loses its connection or credentials become invalid |
+| `member.invited` | Fired when a new member is invited to the workspace |
+
+<Tip>
+  Subscribe only to the events your endpoint actually needs. Narrowing your subscription reduces unnecessary delivery traffic and simplifies your event-handling logic.
+</Tip>

@@ -1,0 +1,80 @@
+---
+title: "API authentication with Empower Service API keys"
+sidebarTitle: "Authentication"
+description: "Learn how to authenticate Empower Service API requests using Bearer tokens, manage API keys, and handle authentication errors securely."
+---
+
+All Empower Service API requests are authenticated using API keys passed as Bearer tokens in the `Authorization` header. There are no session cookies or OAuth flows required — every request must include a valid key. You can generate and revoke API keys from the **Settings → API Keys** section of your workspace dashboard.
+
+## Header format
+
+Include your API key in every request using the following header format:
+
+```bash
+Authorization: Bearer YOUR_API_KEY
+```
+
+API keys use one of two prefixes depending on the environment:
+
+| Prefix | Environment | Description |
+|--------|-------------|-------------|
+| `es_live_` | Production | Interacts with live workspace data |
+| `es_test_` | Test mode | Safe for development and CI pipelines |
+
+<Tip>
+  Use `es_test_` keys in your development and staging environments. Test-mode requests operate against isolated data and never affect your production workspaces.
+</Tip>
+
+## Example authenticated request
+
+The following examples show how to make an authenticated `GET /workspaces` request in several popular languages and tools.
+
+<CodeGroup>
+
+```bash curl
+curl https://api.empowerservice.com/v1/workspaces \
+  -H "Authorization: Bearer es_live_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json"
+```
+
+```python Python
+import requests
+
+API_KEY = "es_live_xxxxxxxxxxxx"
+headers = {
+    "Authorization": f"Bearer {API_KEY}",
+    "Content-Type": "application/json"
+}
+response = requests.get("https://api.empowerservice.com/v1/workspaces", headers=headers)
+data = response.json()
+```
+
+```javascript Node.js
+const fetch = require('node-fetch');
+
+const API_KEY = 'es_live_xxxxxxxxxxxx';
+const response = await fetch('https://api.empowerservice.com/v1/workspaces', {
+  headers: {
+    'Authorization': `Bearer ${API_KEY}`,
+    'Content-Type': 'application/json'
+  }
+});
+const data = await response.json();
+```
+
+</CodeGroup>
+
+## Authentication errors
+
+If your request is missing a key or includes an invalid one, the API returns an error in the standard error format. The table below lists the authentication-related error codes and how to resolve each one.
+
+| Error code | HTTP status | Description | Fix |
+|------------|-------------|-------------|-----|
+| `unauthorized` | `401` | No API key was provided, or the key format is invalid | Include a valid `Authorization: Bearer <key>` header |
+| `invalid_api_key` | `401` | The API key does not exist or has been revoked | Regenerate a new key from the dashboard |
+| `forbidden` | `403` | The key is valid but lacks permission for this resource | Use a key with the appropriate scope or contact your workspace admin |
+| `test_key_in_production` | `403` | A test-mode key was used against a production-only endpoint | Switch to a `es_live_` key for this operation |
+
+<Warning>
+  Never hardcode API keys directly in your source code or commit them to version control. Store keys in environment variables (e.g., `EMPOWER_API_KEY`) and load them at runtime. If a key is ever exposed, revoke it immediately from the **Settings → API Keys** dashboard and generate a replacement.
+</Warning>

@@ -1,0 +1,186 @@
+---
+title: "REST API endpoints for messages in Empower Service"
+sidebarTitle: "Messages"
+description: "Use the Empower Service messages API to send messages into your AI workflows and retrieve message details, status, and completed AI responses."
+---
+
+The messages endpoints let you send messages into Empower Service workflows and retrieve message details and AI responses. When you post a message to a channel, Empower Service routes it through the configured workflow — which may include AI processing via an integration like Claude — and tracks the lifecycle from receipt to completion. You can poll for the result or subscribe to status changes via [webhooks](/api-reference/webhooks).
+
+---
+
+## POST /messages
+
+Sends a new message into the specified channel in your workspace. The message is queued for processing immediately and a response is returned with the initial status.
+
+<ParamField body="workspace_id" type="string" required>
+  The ID of the workspace to send the message to.
+</ParamField>
+
+<ParamField body="channel" type="string" required>
+  The channel the message should be sent to. Channels route messages to the appropriate workflow. Examples: `support`, `sales`, `onboarding`.
+</ParamField>
+
+<ParamField body="content" type="string" required>
+  The text content of the message. This is the input passed to your workflow and, where applicable, to your connected AI integration.
+</ParamField>
+
+<ParamField body="metadata" type="object">
+  An optional object of arbitrary key/value pairs to attach to the message. Use this to pass contextual data — such as a customer ID, ticket number, or session ID — that your workflow can reference.
+</ParamField>
+
+### Example request
+
+```bash curl
+curl -X POST https://api.empowerservice.com/v1/messages \
+  -H "Authorization: Bearer es_live_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "workspace_id": "ws_xyz789",
+    "channel": "support",
+    "content": "I need help with my invoice",
+    "metadata": {
+      "customer_id": "cust_001",
+      "ticket_number": "TKT-4821"
+    }
+  }'
+```
+
+### Example response
+
+A `201 Created` response is returned. The message status will initially be `pending` or `processing` while the workflow runs.
+
+```json
+{
+  "data": {
+    "id": "msg_abc123",
+    "workspace_id": "ws_xyz789",
+    "channel": "support",
+    "content": "I need help with my invoice",
+    "status": "pending",
+    "metadata": {
+      "customer_id": "cust_001",
+      "ticket_number": "TKT-4821"
+    },
+    "created_at": "2024-01-15T10:30:00Z"
+  }
+}
+```
+
+### Response fields
+
+<ResponseField name="data" type="object">
+  The newly created message object.
+
+  <Expandable title="Message object fields">
+    <ResponseField name="id" type="string">
+      The unique identifier for the message, prefixed with `msg_`. Use this to retrieve the completed message later.
+    </ResponseField>
+
+    <ResponseField name="workspace_id" type="string">
+      The ID of the workspace this message belongs to.
+    </ResponseField>
+
+    <ResponseField name="channel" type="string">
+      The channel the message was sent to.
+    </ResponseField>
+
+    <ResponseField name="content" type="string">
+      The original message text you submitted.
+    </ResponseField>
+
+    <ResponseField name="status" type="string">
+      The current processing status. One of `pending`, `processing`, or `completed`.
+    </ResponseField>
+
+    <ResponseField name="metadata" type="object">
+      The key/value metadata you attached to the message, if any.
+    </ResponseField>
+
+    <ResponseField name="created_at" type="string">
+      ISO 8601 timestamp indicating when the message was received.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<Tip>
+  Instead of polling `GET /messages/{id}` in a loop, subscribe to the `message.replied` webhook event to receive a push notification the moment your message processing completes.
+</Tip>
+
+---
+
+## GET /messages/{id}
+
+Retrieves the full details of a message by its ID, including the AI-generated response if processing has completed.
+
+<ParamField path="id" type="string" required>
+  The unique message ID (e.g., `msg_abc123`) returned when the message was created.
+</ParamField>
+
+### Example request
+
+```bash curl
+curl https://api.empowerservice.com/v1/messages/msg_abc123 \
+  -H "Authorization: Bearer es_live_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json"
+```
+
+### Example response
+
+```json
+{
+  "data": {
+    "id": "msg_abc123",
+    "workspace_id": "ws_xyz789",
+    "channel": "support",
+    "content": "I need help with my invoice",
+    "status": "completed",
+    "response": "I'd be happy to help with your invoice. Could you provide your account number?",
+    "created_at": "2024-01-15T10:30:00Z",
+    "completed_at": "2024-01-15T10:30:02Z"
+  }
+}
+```
+
+### Response fields
+
+<ResponseField name="data" type="object">
+  The full message object, including AI response details when available.
+
+  <Expandable title="Message object fields">
+    <ResponseField name="id" type="string">
+      The unique identifier for the message.
+    </ResponseField>
+
+    <ResponseField name="workspace_id" type="string">
+      The ID of the workspace this message belongs to.
+    </ResponseField>
+
+    <ResponseField name="channel" type="string">
+      The channel the message was sent to.
+    </ResponseField>
+
+    <ResponseField name="content" type="string">
+      The original message text submitted by the caller.
+    </ResponseField>
+
+    <ResponseField name="status" type="string">
+      The current processing status. One of `pending`, `processing`, or `completed`.
+    </ResponseField>
+
+    <ResponseField name="response" type="string">
+      The AI-generated response to the message. Present only when `status` is `completed`. Returns `null` if processing has not finished or if no AI integration is configured for the channel.
+    </ResponseField>
+
+    <ResponseField name="created_at" type="string">
+      ISO 8601 timestamp indicating when the message was received.
+    </ResponseField>
+
+    <ResponseField name="completed_at" type="string">
+      ISO 8601 timestamp indicating when processing finished and a response was generated. Returns `null` if the message has not yet completed.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<Note>
+  Processing typically completes within a few seconds, depending on your workflow configuration and the connected AI integration's response time. If a message remains in `processing` status for more than two minutes, check the **Logs** section of your workspace dashboard for error details.
+</Note>

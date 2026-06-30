@@ -1,0 +1,95 @@
+---
+title: Connect Claude to Empower Service for AI automation
+sidebarTitle: Connect Claude
+description: Learn how to connect Anthropic's Claude AI to Empower Service to automate responses, handle service requests, and power intelligent workflows.
+---
+
+Claude is Anthropic's AI assistant and one of the most capable integrations available in Empower Service. Once connected, Claude can automatically respond to incoming messages, handle service requests, and power intelligent workflows — letting your team focus on the work that matters most.
+
+## Prerequisites
+
+Before you begin, make sure you have the following:
+
+- An Empower Service account with a workspace
+- An Anthropic API key (get one at [console.anthropic.com](https://console.anthropic.com))
+- Owner or Admin role in your workspace
+
+## Connect Claude
+
+<Steps>
+  <Step title="Open Integrations">
+    Open your workspace and navigate to **Integrations** in the left sidebar.
+  </Step>
+  <Step title="Add a new AI connection">
+    Click **AI Connections**, then click **Add AI Connection**.
+  </Step>
+  <Step title="Select Anthropic Claude">
+    Select **Anthropic Claude** from the provider list.
+  </Step>
+  <Step title="Enter your API key">
+    Enter your **Anthropic API key** in the field provided.
+  </Step>
+  <Step title="Choose a model">
+    Choose the Claude model to use. For most use cases, `claude-opus-4-5` is recommended — see the [model comparison table](#choosing-a-claude-model) below for guidance.
+  </Step>
+  <Step title="Add a system prompt (optional)">
+    Optionally, enter a **system prompt** to customize Claude's behavior for your team. See [Configure a system prompt](#configure-a-system-prompt) for details and an example.
+  </Step>
+  <Step title="Test the connection">
+    Click **Test Connection**. You should see a green "Connection successful" message confirming that Empower Service can reach the Anthropic API with your key.
+  </Step>
+  <Step title="Activate the integration">
+    Click **Activate** to enable the integration and make it available across your workspace.
+  </Step>
+</Steps>
+
+## Configure a system prompt
+
+A system prompt is a set of instructions that shapes how Claude behaves in every conversation. Use it to define Claude's persona, scope its knowledge to your domain, and set expectations around tone and escalation. The system prompt is sent automatically with every request — your end users never see it.
+
+<CodeGroup>
+```text System prompt example
+You are a helpful customer support assistant for Acme Corp. 
+You help customers with billing questions, product inquiries, and technical support.
+Always be polite, concise, and escalate to a human agent if you are unsure.
+```
+</CodeGroup>
+
+Keep your system prompt focused and specific. Vague instructions tend to produce inconsistent results, while clear, concrete guidance produces more reliable responses.
+
+## Test your connection
+
+After activating the integration, send a test message directly from the Empower Service dashboard to verify that Claude is responding as expected:
+
+1. Go to **Integrations** → **AI Connections** and click your Claude connection.
+2. Click the **Test** tab.
+3. Type a message in the input field and click **Send**.
+4. Claude's response appears below the input. Review it to confirm the model and system prompt are behaving as intended.
+
+If the response looks off, revisit your system prompt and adjust the instructions before routing live traffic to Claude.
+
+## Route messages to Claude
+
+To send incoming messages to Claude automatically, you need to create a routing rule in Empower Service. A routing rule listens for a specific trigger — such as a new support message — and directs it to your Claude connection as an action.
+
+Head over to the [Automate Workflows guide](/guides/automate-workflows) for a step-by-step walkthrough of building your first workflow, including an example that routes customer messages to Claude and sends the response back to the user.
+
+## Choosing a Claude model
+
+Different Claude models are optimized for different use cases. Choose the model that best matches your workload's requirements for quality, speed, and cost.
+
+| Model | Best for |
+|---|---|
+| `claude-opus-4-5` | Complex reasoning, nuanced support |
+| `claude-sonnet-4-5` | Balanced speed and quality |
+| `claude-haiku-3-5` | Fast, high-volume tasks |
+
+You can change the model for an existing connection at any time from the connection's settings page without losing your system prompt or routing configuration.
+
+<Note>
+  API usage is billed directly to your Anthropic account based on the number of input and output tokens processed. Empower Service does not mark up Anthropic's pricing. Be aware of Anthropic's rate limits for your API tier — sustained high-volume workloads may require a higher limit. Check your current limits in the [Anthropic Console](https://console.anthropic.com).
+</Note>
+
+<Tip>
+  Ready to put Claude to work? Learn how to build triggers and actions that route messages to Claude automatically in the [Automate Workflows guide](/guides/automate-workflows).
+</Tip>

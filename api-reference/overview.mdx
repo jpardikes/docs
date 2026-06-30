@@ -1,0 +1,117 @@
+---
+title: "Empower Service REST API reference overview"
+sidebarTitle: "Overview"
+description: "Explore the Empower Service REST API: base URL, versioning, authentication, JSON response format, status codes, rate limits, and pagination."
+---
+
+The Empower Service REST API gives you programmatic access to workspaces, integrations, messages, and webhooks. Every endpoint communicates over HTTPS, accepts JSON request bodies, and returns JSON responses. You can use the API to automate workflows, connect AI integrations like Claude, and build custom tooling on top of the Empower Service platform.
+
+## Base URL
+
+All API requests are made to the following base URL:
+
+```
+https://api.empowerservice.com/v1
+```
+
+Every endpoint path shown in this reference is relative to this base URL. For example, `GET /workspaces` maps to `GET https://api.empowerservice.com/v1/workspaces`.
+
+<Note>
+  The API is currently on version `v1`. When breaking changes are introduced, a new versioned base URL will be released. Your existing integrations will continue to work on `v1` until a deprecation window has passed.
+</Note>
+
+## Request format
+
+For `POST` and `PATCH` requests, send your request body as JSON and include the `Content-Type` header:
+
+```
+Content-Type: application/json
+```
+
+Query parameters for `GET` requests should be URL-encoded and appended to the endpoint path.
+
+## Authentication
+
+Every request must include a valid API key in the `Authorization` header as a Bearer token:
+
+```
+Authorization: Bearer YOUR_API_KEY
+```
+
+API keys are prefixed with `es_live_` in production and `es_test_` in test mode. See the [Authentication](/api-reference/authentication) page for full details on obtaining keys, example requests, and error handling.
+
+## Response format
+
+All responses are returned as JSON. Successful responses wrap the resource in a `data` field. Error responses include an `error` object with a `code` and a human-readable `message`.
+
+<CodeGroup>
+
+```json Success response
+{
+  "data": {
+    "id": "ws_abc123",
+    "name": "My Workspace",
+    "created_at": "2024-01-15T10:00:00Z"
+  }
+}
+```
+
+```json Error response
+{
+  "error": {
+    "code": "unauthorized",
+    "message": "Invalid API key"
+  }
+}
+```
+
+</CodeGroup>
+
+Use the `error.code` field in your error-handling logic, as the `error.message` string is intended for humans and may change between releases.
+
+## HTTP status codes
+
+The API uses standard HTTP status codes to indicate the outcome of every request.
+
+| Code | Meaning |
+|------|---------|
+| `200` | **OK** — Request succeeded |
+| `201` | **Created** — Resource was successfully created |
+| `400` | **Bad Request** — Invalid or missing parameters |
+| `401` | **Unauthorized** — Missing or invalid API key |
+| `403` | **Forbidden** — Insufficient permissions for this action |
+| `404` | **Not Found** — The requested resource does not exist |
+| `429` | **Too Many Requests** — Rate limit exceeded |
+| `500` | **Internal Server Error** — Something went wrong on our side |
+
+## Rate limits
+
+Each API key is limited to **1,000 requests per minute**. Every response includes the following headers so you can track your usage:
+
+| Header | Description |
+|--------|-------------|
+| `X-RateLimit-Limit` | The maximum number of requests allowed per minute |
+| `X-RateLimit-Remaining` | The number of requests remaining in the current window |
+| `X-RateLimit-Reset` | The Unix timestamp when the rate limit window resets |
+
+When you exceed the rate limit, the API returns a `429` status. Implement exponential back-off in your client and respect the `X-RateLimit-Reset` value before retrying.
+
+## Pagination
+
+List endpoints support cursor-based pagination through the `page` and `per_page` query parameters. The default page size is `20` and the maximum is `100`. Paginated responses include a `meta` object alongside the `data` array.
+
+```json Paginated response
+{
+  "data": [...],
+  "meta": {
+    "page": 1,
+    "per_page": 20,
+    "total": 42,
+    "total_pages": 3
+  }
+}
+```
+
+<Tip>
+  Use `meta.total_pages` to determine whether additional pages exist, and increment the `page` parameter to fetch subsequent pages.
+</Tip>

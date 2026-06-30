@@ -1,0 +1,120 @@
+---
+title: "Configure webhooks to receive Empower Service events"
+sidebarTitle: "Webhooks"
+description: "Set up and manage webhooks to receive real-time HTTP notifications from Empower Service when workflow, message, and integration events occur."
+---
+
+Webhooks let Empower Service send real-time HTTP notifications to your server when events occur — workflow completions, messages received, integration errors, and more. Instead of polling the API, your server receives an HTTP `POST` request the moment an event happens, making webhooks the most efficient way to build event-driven integrations.
+
+## Create a webhook
+
+<Steps>
+  <Step title="Open Webhooks settings">
+    Go to **Settings** → **Webhooks** in the left sidebar.
+  </Step>
+  <Step title="Add a new endpoint">
+    Click **Add Endpoint** in the top-right corner.
+  </Step>
+  <Step title="Enter your endpoint URL">
+    Type or paste the full URL of your server endpoint. The URL must use **HTTPS** — plain HTTP endpoints are not accepted.
+  </Step>
+  <Step title="Select event types">
+    Choose the events you want this endpoint to receive. You can subscribe to individual events or select **All events** to receive everything. You can update your subscriptions at any time.
+  </Step>
+  <Step title="Save and verify">
+    Click **Save**. Empower Service immediately sends a test event to your endpoint to confirm it is reachable and returning a successful response. Check the Delivery Logs to see the result.
+  </Step>
+</Steps>
+
+## Event types
+
+Empower Service can notify your server about the following events:
+
+| Event | Description |
+|---|---|
+| `message.received` | A new message arrived in your workspace |
+| `message.replied` | An AI or team member replied to a message |
+| `workflow.completed` | A workflow finished successfully |
+| `workflow.error` | A workflow encountered an error |
+| `integration.disconnected` | An integration lost its connection |
+| `member.invited` | A new member was invited to the workspace |
+
+## Webhook payload format
+
+Every webhook request Empower Service sends shares the same outer envelope structure, with event-specific data nested inside the `data` object.
+
+```json Sample webhook payload
+{
+  "id": "evt_abc123",
+  "event": "message.received",
+  "workspace_id": "ws_xyz789",
+  "created_at": "2024-01-15T10:30:00Z",
+  "data": {
+    "message_id": "msg_def456",
+    "channel": "support",
+    "content": "I need help with my invoice",
+    "sender": { "id": "usr_ghi012", "email": "customer@example.com" }
+  }
+}
+```
+
+<ParamField body="id" type="string" required>
+  A unique identifier for this webhook event delivery. Use this to deduplicate retries in your handler.
+</ParamField>
+
+<ParamField body="event" type="string" required>
+  The event type that triggered this delivery, e.g. `message.received`.
+</ParamField>
+
+<ParamField body="workspace_id" type="string" required>
+  The ID of the workspace in which the event occurred.
+</ParamField>
+
+<ParamField body="created_at" type="string" required>
+  ISO 8601 timestamp of when the event was created.
+</ParamField>
+
+<ParamField body="data" type="object" required>
+  Event-specific payload. The shape of this object varies by event type.
+</ParamField>
+
+## Verify webhook signatures
+
+Every webhook request includes an `X-Empower-Signature` header containing a SHA-256 HMAC signature of the raw request body. You should always verify this signature to confirm the request genuinely came from Empower Service and has not been tampered with.
+
+To verify the signature, compute the HMAC yourself using your webhook secret (found in **Settings → Webhooks → your endpoint**) and compare it to the header value using a constant-time comparison function to prevent timing attacks.
+
+```python Python webhook verification
+import hmac
+import hashlib
+
+def verify_signature(payload: bytes, signature: str, secret: str) -> bool:
+    expected = hmac.new(
+        secret.encode(),
+        payload,
+        hashlib.sha256
+    ).hexdigest()
+    return hmac.compare_digest(f"sha256={expected}", signature)
+```
+
+Pass the **raw request body bytes** — not a parsed or re-serialized version — as `payload`. Parsing and re-serializing JSON can alter whitespace or key ordering, which will cause the signature check to fail.
+
+## Retry behavior
+
+Empower Service automatically retries failed webhook deliveries so that transient network issues do not cause you to miss events. If your endpoint does not return a `2xx` status code within 10 seconds, Empower Service considers the delivery failed and schedules a retry.
+
+Retries follow an exponential backoff schedule:
+
+| Attempt | Delay after previous failure |
+|---|---|
+| 1 | 1 second |
+| 2 | 5 seconds |
+| 3 | 25 seconds |
+| 4 | 125 seconds |
+| 5 | 625 seconds |
+
+After 5 consecutive failures, the delivery is marked as permanently failed and you receive an in-app alert. You can manually replay failed events from **Settings → Webhooks → Delivery Logs**.
+
+<Warning>
+  Your endpoint must respond with a `2xx` status code within **10 seconds**. If your handler needs to do time-consuming work (database writes, calling external APIs), acknowledge the webhook immediately by returning `200 OK`, then process the event asynchronously in a background job. Any response that times out or returns a non-`2xx` status code counts as a failed delivery and triggers the retry schedule.
+</Warning>

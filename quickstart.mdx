@@ -1,47 +1,84 @@
 ---
-title: "Quickstart"
-description: "Begin with a guide on the fastest path to a successful outcome"
+title: "Get started with Empower Service in 5 minutes"
+sidebarTitle: "Quickstart"
+description: "Create your account, generate an API key, make your first authenticated API call, and connect Claude to your workspace — all in under five minutes."
 ---
 
-Describe how someone begins using your product. What is the first thing they need to do? Are there any prerequisites?
-
-A quickstart should take someone from zero to using your product. They'll get a quick win and a sense of what they can accomplish.
-
-## Prerequisites
-
-Before you begin, you must have:
-
-- Requirement one (for example, Node.js 18+, a free account, an API key)
-- Requirement two (for example, a compatible device, a compatible browser, a compatible operating system)
-
-## Get started
+This guide walks you through everything you need to go from zero to a working Empower Service integration. By the end you'll have a verified account, a live API key, a successful API response in your terminal, and Claude connected to your workspace — a solid foundation for everything else in the documentation.
 
 <Steps>
-  <Step title="Install">
-    Describe how to install your product or sign up.
+  <Step title="Create your account">
+    Navigate to [app.empowerservice.com](https://app.empowerservice.com) and click **Sign up**. You can register with your work email or use Google SSO for one-click access.
 
-    ```bash
-    npm install your-package
-    ```
+    After submitting your details, check your inbox for a verification email from Empower Service and click the confirmation link. Once verified, you'll land in your new workspace dashboard.
   </Step>
-  <Step title="Configure">
-    Describe any setup or configuration needed before first use.
 
-    ```bash
-    your-cli init
-    ```
+  <Step title="Get your API key">
+    From your workspace dashboard, open **Settings** in the left sidebar and select **API Keys**.
+
+    Click **Create API Key**, give the key a descriptive name (for example, `local-dev` or `production-backend`), and click **Generate**. Copy the key immediately — it is shown **only once** and cannot be retrieved after you close the dialog.
+
+    <Warning>
+      Store your API key somewhere secure, such as a password manager or a secrets manager like AWS Secrets Manager or HashiCorp Vault. If you lose the key, you'll need to revoke it and generate a new one.
+    </Warning>
+
+    API keys are prefixed with `es_live_` for production environments or `es_test_` for development. See the [Authentication guide](/authentication) for a full explanation of key types.
   </Step>
-  <Step title="Run it">
-    Show the first thing a user does to see it working.
 
-    ```bash
-    your-cli start
+  <Step title="Make your first API call">
+    With your API key in hand, verify everything is working by fetching your workspaces. Replace `YOUR_API_KEY` with the key you just copied.
+
+    <CodeGroup>
+      ```bash curl
+      curl https://api.empowerservice.com/v1/workspaces \
+        -H "Authorization: Bearer YOUR_API_KEY"
+      ```
+
+      ```python Python
+      import requests
+
+      headers = {"Authorization": "Bearer YOUR_API_KEY"}
+      response = requests.get(
+          "https://api.empowerservice.com/v1/workspaces",
+          headers=headers
+      )
+      print(response.json())
+      ```
+    </CodeGroup>
+
+    A successful response returns a JSON object listing your workspaces:
+
+    ```json
+    {
+      "data": [
+        {
+          "id": "ws_01hq9z3k4m2p7x8ynb5cv6dt",
+          "name": "My Workspace",
+          "plan": "starter",
+          "created_at": "2024-03-15T10:22:00Z",
+          "members_count": 1
+        }
+      ],
+      "meta": {
+        "total": 1,
+        "page": 1,
+        "per_page": 20
+      }
+    }
     ```
+
+    If you receive a `401 Unauthorized` response, double-check that you copied the full API key and that the `Authorization` header is formatted exactly as shown above.
+  </Step>
+
+  <Step title="Connect Claude">
+    Now that your API is working, connect Claude to start building AI-powered workflows. In your workspace dashboard, click **Integrations** in the left sidebar, find the **Claude by Anthropic** tile, and click **Connect**.
+
+    You'll be prompted to enter your Anthropic API key. Once saved, Claude is available as an action inside any workflow you build.
+
+    For a detailed walkthrough — including how to set a default model, configure context windows, and test Claude responses — see the [Connect Claude guide](/guides/connect-claude).
   </Step>
 </Steps>
 
 <Tip>
-  Give people a way to get help. This could be a link to a support page, a chat with a customer support agent, or a forum for your product.
-
-  Example: Need help? Reach out to us at [support@yourcompany.com](mailto:support@yourcompany.com).
+  Your next step is the [Connect Claude guide](/guides/connect-claude), which shows you how to invoke Claude from a workflow, pass conversation history, and handle streamed responses. If you'd rather explore the full API surface first, head to the [API Reference](/api-reference/overview).
 </Tip>

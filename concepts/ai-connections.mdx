@@ -1,0 +1,117 @@
+---
+title: "AI Connections: integrate Claude and other assistants"
+sidebarTitle: "AI Connections"
+description: "AI Connections link AI assistants like Claude to your workspace, enabling intelligent automated responses to messages and service tasks."
+---
+
+AI Connections let you link AI assistants — like Anthropic's Claude — directly to your Empower Service workspace, enabling intelligent, automated responses to messages and tasks. Once an AI Connection is active, you can route any incoming message through it, configure the AI's behavior with a system prompt, and return a response to your users or downstream systems — all without manual intervention.
+
+## Supported AI providers
+
+Empower Service supports the following AI providers. Each has its own strengths, and you can run multiple AI Connections simultaneously to route different message types to the most appropriate model.
+
+<AccordionGroup>
+  <Accordion title="Anthropic Claude" icon="star" defaultOpen>
+    Claude is the recommended provider for most Empower Service use cases. It excels at nuanced reasoning, following complex instructions, and producing safe, on-brand responses — making it well-suited for customer-facing automation.
+
+    - **Best for:** Support automation, policy-aware responses, complex multi-step reasoning
+    - **Requirement:** An Anthropic API key from [console.anthropic.com](https://console.anthropic.com)
+    - **Supported models:** Claude 3.5 Sonnet, Claude 3 Opus, Claude 3 Haiku
+  </Accordion>
+  <Accordion title="OpenAI ChatGPT" icon="message-bot">
+    ChatGPT is a widely adopted, general-purpose model that integrates smoothly into a broad range of automation workflows.
+
+    - **Best for:** General automation, content generation, summarization
+    - **Requirement:** An OpenAI API key from [platform.openai.com](https://platform.openai.com)
+    - **Supported models:** GPT-4o, GPT-4 Turbo, GPT-3.5 Turbo
+  </Accordion>
+  <Accordion title="Google Gemini" icon="google">
+    Gemini performs especially well on tasks that involve documents, images, or other non-text inputs alongside written content.
+
+    - **Best for:** Multimodal tasks, document analysis, large-context summarization
+    - **Requirement:** A Google AI Studio API key from [aistudio.google.com](https://aistudio.google.com)
+    - **Supported models:** Gemini 1.5 Pro, Gemini 1.5 Flash
+  </Accordion>
+</AccordionGroup>
+
+## How AI Connections work
+
+When a message arrives in Empower Service, it passes through a routing and processing pipeline before a response is delivered. Here is the end-to-end flow:
+
+<Steps>
+  <Step title="Incoming message received">
+    A message enters Empower Service via a webhook, API call, or connected communication integration such as Slack or email.
+  </Step>
+  <Step title="Routing rule matched">
+    Empower Service evaluates your workspace's routing rules and selects the AI Connection that should handle this message based on criteria like source, keywords, or message metadata.
+  </Step>
+  <Step title="Message sent to AI provider">
+    Empower Service forwards the message — along with your configured system prompt and any relevant context — to the selected AI provider's API.
+  </Step>
+  <Step title="Response returned">
+    The AI provider processes the message and returns a response. Empower Service receives that response and passes it to the next step in your workflow.
+  </Step>
+  <Step title="Response routed to destination">
+    The response is delivered to the appropriate destination — a user in Slack, a reply email, a new Jira ticket, or any other connected integration in your workspace.
+  </Step>
+</Steps>
+
+## Setting up an AI Connection
+
+<Steps>
+  <Step title="Open the AI Connections page">
+    In your workspace, navigate to **Workspace → Integrations → AI Connections**.
+  </Step>
+  <Step title="Add a new connection">
+    Click **Add AI Connection** to open the setup panel.
+  </Step>
+  <Step title="Select your provider">
+    Choose your AI provider from the list — for example, select **Anthropic Claude** for the recommended setup.
+  </Step>
+  <Step title="Enter your API key">
+    Paste in the API key you generated from your provider's developer console. Empower Service encrypts and stores this key securely.
+  </Step>
+  <Step title="Configure system prompt and behavior">
+    Write a system prompt that gives the AI context about your product, tone, and how it should respond. You can also set parameters like response length, temperature, and fallback behavior here.
+  </Step>
+  <Step title="Test the connection">
+    Click **Test Connection**. Empower Service sends a sample message to the provider using your key and prompt, then displays the response. Review it to confirm the AI is behaving as expected.
+  </Step>
+  <Step title="Activate the connection">
+    Once the test passes, click **Activate**. The AI Connection is now live and available to use in your workspace's routing rules and workflows.
+  </Step>
+</Steps>
+
+## System prompts
+
+A system prompt is the set of instructions you give the AI before any user message is processed. It defines the AI's persona, scope, tone, and constraints — think of it as the briefing you would give a new team member before their first day on the job.
+
+You configure a system prompt for each AI Connection individually, so you can have one connection that handles billing questions in a formal tone and another that handles general FAQs more conversationally.
+
+Here is an example system prompt for a customer support AI Connection:
+
+```text
+You are a helpful support assistant for Empower Service. Your role is to answer 
+questions about the platform clearly and accurately, based only on information 
+you have been given. 
+
+Follow these guidelines:
+- Be concise and friendly. Avoid jargon where possible.
+- If you do not know the answer, say so and offer to escalate to a human agent.
+- Never share internal pricing details or unreleased feature information.
+- Always end your response by asking if there is anything else you can help with.
+```
+
+<Tip>
+  Keep your system prompt focused. A shorter, well-structured prompt almost always produces more consistent results than a long, loosely written one.
+</Tip>
+
+You can update your system prompt at any time from **Workspace → Integrations → AI Connections → [your connection] → Edit**. Changes take effect immediately for all new messages — in-flight messages complete with the previous prompt.
+
+<Warning>
+  Your API keys for AI providers are stored encrypted at rest in Empower Service. However, you are solely responsible for managing your API keys with each provider, including rotating compromised keys, monitoring usage, and staying within your provider's rate limits and spending caps. Empower Service does not control or cap your usage on the provider's side.
+</Warning>
+
+<Tip>
+  Ready to set up Claude in your workspace? The [Connect Claude guide](/guides/connect-claude) walks you through the full process end to end, including how to generate an Anthropic API key and configure your first routing rule.
+</Tip>

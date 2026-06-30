@@ -1,0 +1,100 @@
+{
+  "projectType": "saas",
+  "projectName": "Empower Service",
+  "projectDescription": "Empower Service is an AI-powered platform that helps teams automate workflows, integrate with AI assistants like Claude, and streamline service operations.",
+  "theme": "almond",
+  "primaryColor": "#ef7025",
+  "lightColor": "#eec9bc",
+  "darkColor": "#4fa1ab",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "authentication"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/overview",
+              "concepts/workspaces",
+              "concepts/integrations",
+              "concepts/ai-connections"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/connect-claude",
+              "guides/automate-workflows",
+              "guides/manage-team",
+              "guides/notifications"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "configuration/settings",
+              "configuration/environment",
+              "configuration/webhooks"
+            ]
+          },
+          {
+            "group": "Help",
+            "pages": [
+              "help/faq",
+              "help/troubleshooting"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "API Overview",
+            "pages": [
+              "api-reference/overview",
+              "api-reference/authentication"
+            ]
+          },
+          {
+            "group": "Endpoints",
+            "pages": [
+              "api-reference/workspaces",
+              "api-reference/integrations",
+              "api-reference/messages",
+              "api-reference/webhooks"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "AI assistant integrations (Claude, ChatGPT, and more)",
+    "Workflow automation and service orchestration",
+    "Team workspace management",
+    "Webhook and event notifications",
+    "REST API with token-based authentication",
+    "Real-time messaging and task routing"
+  ],
+  "publicApiSurface": [
+    "GET /workspaces",
+    "POST /workspaces",
+    "GET /integrations",
+    "POST /integrations/connect",
+    "POST /messages",
+    "GET /messages/{id}",
+    "POST /webhooks",
+    "DELETE /webhooks/{id}",
+    "GET /settings",
+    "PATCH /settings"
+  ]
+}
