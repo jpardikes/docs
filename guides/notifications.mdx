@@ -80,5 +80,5 @@ All webhook requests include a `Content-Type: application/json` header and an `X
 If your endpoint returns a non-2xx status code, Empower Service will retry the request up to three times with exponential backoff before marking the delivery as failed.
 
 <Tip>
-  Webhook notifications integrate naturally with on-call platforms. Point your webhook URL at a [PagerDuty Events API](https://developer.pagerduty.com/docs/events-api-v2/overview/) or [OpsGenie REST API](https://docs.opsgenie.com/docs/alert-api) endpoint to automatically create alerts and page your on-call engineer whenever a critical workflow error or integration disconnect occurs.
+  Webhook notifications integrate naturally with on-call platforms. Point your webhook URL at a [PagerDuty Events API](https://developer.pagerduty.com/docs/events-api-v2/overview/) or [OpsGenie REST API](https://docs.opsgenie.com/docs/alert-api) endpoint to automatically create alerts and page your on-call engineer whenever a critical workflow error or integration disconnect occurs. For advanced webhook configuration — including signature verification and delivery logs — see [Configuration: Webhooks](/configuration/webhooks).
 </Tip>

@@ -70,7 +70,6 @@ The customer receives a helpful, context-aware reply in seconds — no human int
 
 The workflow definition below shows how this pattern looks as a JSON object, which you can use with the Empower Service API to create or update workflows programmatically.
 
-<CodeGroup>
 ```json workflow.json
 {
   "name": "AI Support Workflow",
@@ -79,12 +78,11 @@ The workflow definition below shows how this pattern looks as a JSON object, whi
     "conditions": [{ "field": "channel", "equals": "support" }]
   },
   "actions": [
-    { "type": "send_to_ai", "integration": "claude-main" },
+    { "type": "send_to_ai", "integration": "claude" },
     { "type": "reply_to_user" }
   ]
 }
 ```
-</CodeGroup>
 
 ## Workflow status
 

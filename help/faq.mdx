@@ -1,7 +1,7 @@
 ---
-title: "Frequently asked questions about Empower Service"
+title: "Empower Service frequently asked questions and answers"
 sidebarTitle: "FAQ"
-description: "Answers to the most common questions about Empower Service — account setup, AI integrations, API usage, billing, and security."
+description: "Answers to common questions about Empower Service — AI integrations, billing, and security, including how to connect Claude and manage your workspace."
 ---
 
 Find answers to the most common questions about Empower Service, from account setup to AI integrations and billing. If your question isn't covered here, reach out to [support@empowerservice.com](mailto:support@empowerservice.com) and include your workspace ID for the fastest response.
@@ -21,6 +21,18 @@ Find answers to the most common questions about Empower Service, from account se
 </Accordion>
 
 ## AI integrations
+
+<Accordion title="How do I connect Claude to Empower Service?">
+  To connect Anthropic's Claude to your workspace:
+
+  1. Go to **Integrations** → **AI Connections** in the left sidebar.
+  2. Click **Add Connection** and select **Anthropic Claude** from the provider list.
+  3. Paste your Anthropic API key into the **API Key** field. You can find or create API keys in the [Anthropic Console](https://console.anthropic.com) under **API Keys**.
+  4. Choose the Claude model you want to use as the default for this connection (for example, Claude 3.5 Sonnet).
+  5. Click **Save Connection**. Empower Service will verify the key and show a green status indicator when the connection is active.
+
+  Once connected, you can select this Claude connection in any workflow's AI action. For a full walkthrough, see the [Connect Claude guide](/guides/connect-claude).
+</Accordion>
 
 <Accordion title="Which AI providers does Empower Service support?">
   Empower Service currently supports the following AI providers out of the box:
@@ -65,9 +77,26 @@ Find answers to the most common questions about Empower Service, from account se
 </Accordion>
 
 <Accordion title="Where is my data stored?">
-  By default, all workspace data is stored in **US East** (AWS `us-east-1`). If you require data residency in the European Union, an **EU region** deployment is available on the Enterprise plan. Contact [sales@empowerservice.com](mailto:sales@empowerservice.com) to request a region migration.
+  By default, all workspace data is stored in the **United States (US East region)**. If you require data residency in the European Union, an **EU region** deployment is available on the Enterprise plan. Contact [sales@empowerservice.com](mailto:sales@empowerservice.com) to request a region migration.
 </Accordion>
 
 <Accordion title="Can I enforce SSO for my team?">
   Yes. **SAML 2.0 Single Sign-On (SSO)** is available on the Enterprise plan. Once configured, all members must authenticate through your identity provider (e.g., Okta, Azure AD, Google Workspace) to access the workspace. You can also enforce SSO alongside the Require 2FA setting for layered security.
 </Accordion>
+
+## Related guides
+
+<CardGroup cols={2}>
+  <Card title="Connect Claude" icon="robot" href="/guides/connect-claude">
+    Step-by-step instructions for connecting Anthropic Claude to your workspace.
+  </Card>
+  <Card title="Automate Workflows" icon="bolt" href="/guides/automate-workflows">
+    Build and manage automated workflows powered by AI.
+  </Card>
+  <Card title="Troubleshooting" icon="wrench" href="/help/troubleshooting">
+    Fix common issues with authentication, AI connections, and webhooks.
+  </Card>
+  <Card title="Settings" icon="gear" href="/configuration/settings">
+    Manage API keys, security policies, and workspace preferences.
+  </Card>
+</CardGroup>

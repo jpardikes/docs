@@ -1,5 +1,5 @@
 ---
-title: "Troubleshoot common Empower Service issues"
+title: "Fix common Empower Service errors and connection issues"
 sidebarTitle: "Troubleshooting"
 description: "Step-by-step fixes for the most common Empower Service issues — authentication errors, AI connection problems, webhook failures, and more."
 ---
@@ -35,6 +35,18 @@ This guide covers the most common issues encountered with Empower Service and ho
 
 ## AI connection issues
 
+<Accordion title="Cannot connect Claude to my workspace">
+  If Empower Service is not accepting your Anthropic API key or your Claude connection shows a red error status, work through these steps:
+
+  1. **Verify you are in the right place** — Go to **Integrations** → **AI Connections** and click **Add Connection** (or edit your existing Anthropic entry). This is the only place to enter your Anthropic API key — do not enter it under **Settings → API Keys**, which is for Empower Service API keys only.
+  2. **Check your Anthropic API key** — Log in to the [Anthropic Console](https://console.anthropic.com), go to **API Keys**, and confirm the key is active and has not been revoked. Copy the key directly from the console to avoid any extra whitespace.
+  3. **Confirm your Anthropic account has access** — Some Anthropic accounts require joining a waitlist for API access. If your key was just created, verify at [console.anthropic.com](https://console.anthropic.com) that API access is enabled on your account.
+  4. **Check for billing issues** — If your Anthropic account has no active payment method or has exhausted its credit balance, the API will reject the key with an authentication or quota error. Add a payment method or top up credits at [console.anthropic.com/settings/billing](https://console.anthropic.com/settings/billing).
+  5. **Re-enter the key** — If the status indicator turns red after saving, delete the connection and add it again with the fresh key. Paste directly from the Anthropic Console to avoid copy errors.
+
+  For a full setup walkthrough, see the [Connect Claude guide](/guides/connect-claude).
+</Accordion>
+
 <Accordion title="Claude is not responding">
   If workflows that use Claude are stalling, timing out, or returning errors, work through the following steps:
 
@@ -49,7 +61,7 @@ This guide covers the most common issues encountered with Empower Service and ho
 
   **Steps to fix:**
 
-  1. **Switch to a faster model** — If you are using Claude 3.5 Sonnet or a large model, try switching the workflow to `claude-haiku-3-5` (Claude 3.5 Haiku), which offers significantly lower latency for most tasks. Update the model in your workflow's AI action settings.
+  1. **Switch to a faster model** — If you are using Claude 3.5 Sonnet or a large model, try switching the workflow to `claude-3-5-haiku-20241022` (Claude 3.5 Haiku), which offers significantly lower latency for most tasks. Update the model in your workflow's AI action settings.
   2. **Check Anthropic API latency** — Visit [status.anthropic.com](https://status.anthropic.com) to see if there is elevated latency or a degraded API incident in progress.
   3. **Review your workflow complexity** — Workflows with long conversation histories or very large system prompts send more tokens per request, increasing response time. Trim system prompts and limit the number of history turns passed to the model.
 </Accordion>
@@ -95,6 +107,23 @@ This guide covers the most common issues encountered with Empower Service and ho
   3. Check that the Reply to User action is not inside a branch that evaluates to false for the messages you are testing with.
   4. Review the workflow's Activity log entry to see which steps executed and whether any step was skipped or returned an error.
 </Accordion>
+
+## Related guides
+
+<CardGroup cols={2}>
+  <Card title="Connect Claude" icon="robot" href="/guides/connect-claude">
+    Step-by-step instructions for connecting Anthropic Claude to your workspace.
+  </Card>
+  <Card title="Webhooks" icon="webhook" href="/configuration/webhooks">
+    Configure webhook endpoints and understand delivery and retry behavior.
+  </Card>
+  <Card title="Settings" icon="gear" href="/configuration/settings">
+    Manage API keys, IP restrictions, and workspace security settings.
+  </Card>
+  <Card title="FAQ" icon="circle-question" href="/help/faq">
+    Answers to common questions about integrations, billing, and security.
+  </Card>
+</CardGroup>
 
 ## Still need help?
 

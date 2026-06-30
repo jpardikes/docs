@@ -1,0 +1,164 @@
+---
+title: "Empower Service API Endpoints for Workspace Settings"
+sidebarTitle: "Settings"
+description: "Use the Empower Service settings API to retrieve your workspace configuration and update preferences like display name, timezone, and notification rules."
+---
+
+The settings endpoints let you read and update the configuration for a specific workspace. Workspace settings control display preferences, timezone behavior, notification routing, and other workspace-level options. You can also manage these settings from the **Settings → General** section of your workspace dashboard.
+
+---
+
+## GET /settings
+
+Retrieves the current configuration settings for the specified workspace. Pass the `workspace_id` as a query parameter to identify which workspace's settings you want to read.
+
+<ParamField query="workspace_id" type="string" required>
+  The ID of the workspace whose settings you want to retrieve.
+</ParamField>
+
+### Example request
+
+```bash curl
+curl "https://api.empowerservice.com/v1/settings?workspace_id=ws_abc123" \
+  -H "Authorization: Bearer es_live_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json"
+```
+
+### Example response
+
+```json
+{
+  "data": {
+    "workspace_id": "ws_abc123",
+    "display_name": "Acme Support",
+    "timezone": "America/New_York",
+    "notifications_enabled": true,
+    "notification_email": "alerts@acmecorp.com",
+    "updated_at": "2024-01-14T09:00:00Z"
+  }
+}
+```
+
+### Response fields
+
+<ResponseField name="data" type="object">
+  The settings object for the requested workspace.
+
+  <Expandable title="Settings object fields">
+    <ResponseField name="workspace_id" type="string">
+      The unique identifier of the workspace these settings belong to.
+    </ResponseField>
+
+    <ResponseField name="display_name" type="string">
+      The display name of the workspace as it appears in the dashboard and API responses.
+    </ResponseField>
+
+    <ResponseField name="timezone" type="string">
+      The IANA timezone string for the workspace (e.g., `America/New_York`, `Europe/London`). Used for scheduling, log timestamps, and notification delivery windows.
+    </ResponseField>
+
+    <ResponseField name="notifications_enabled" type="boolean">
+      Whether workspace-level email notifications are enabled. When `false`, no notification emails are sent regardless of individual notification rules.
+    </ResponseField>
+
+    <ResponseField name="notification_email" type="string">
+      The email address that receives workspace notification emails. Returns `null` if no address has been configured.
+    </ResponseField>
+
+    <ResponseField name="updated_at" type="string">
+      ISO 8601 timestamp indicating when the settings were last modified.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+---
+
+## PATCH /settings
+
+Updates one or more configuration settings for the specified workspace. Only the fields you include in the request body are changed — all other settings remain unchanged. A `200 OK` response is returned with the full updated settings object.
+
+<ParamField body="workspace_id" type="string" required>
+  The ID of the workspace whose settings you want to update.
+</ParamField>
+
+<ParamField body="display_name" type="string">
+  A new display name for the workspace. Must be between 1 and 100 characters.
+</ParamField>
+
+<ParamField body="timezone" type="string">
+  A valid IANA timezone string (e.g., `America/Chicago`, `Asia/Tokyo`). Invalid timezone values are rejected with a `400` error.
+</ParamField>
+
+<ParamField body="notifications_enabled" type="boolean">
+  Set to `true` to enable workspace notification emails, or `false` to disable them.
+</ParamField>
+
+<ParamField body="notification_email" type="string">
+  The email address to send workspace notification emails to. Must be a valid email address format.
+</ParamField>
+
+### Example request
+
+```bash curl
+curl -X PATCH https://api.empowerservice.com/v1/settings \
+  -H "Authorization: Bearer es_live_xxxxxxxxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "workspace_id": "ws_abc123",
+    "display_name": "Acme Support Team",
+    "timezone": "America/Chicago",
+    "notifications_enabled": true,
+    "notification_email": "ops@acmecorp.com"
+  }'
+```
+
+### Example response
+
+```json
+{
+  "data": {
+    "workspace_id": "ws_abc123",
+    "display_name": "Acme Support Team",
+    "timezone": "America/Chicago",
+    "notifications_enabled": true,
+    "notification_email": "ops@acmecorp.com",
+    "updated_at": "2024-01-15T12:00:00Z"
+  }
+}
+```
+
+### Response fields
+
+<ResponseField name="data" type="object">
+  The full updated settings object reflecting all current values after the change.
+
+  <Expandable title="Settings object fields">
+    <ResponseField name="workspace_id" type="string">
+      The unique identifier of the workspace these settings belong to.
+    </ResponseField>
+
+    <ResponseField name="display_name" type="string">
+      The updated display name for the workspace.
+    </ResponseField>
+
+    <ResponseField name="timezone" type="string">
+      The updated IANA timezone string for the workspace.
+    </ResponseField>
+
+    <ResponseField name="notifications_enabled" type="boolean">
+      The updated notification toggle state.
+    </ResponseField>
+
+    <ResponseField name="notification_email" type="string">
+      The updated notification email address, or `null` if none is set.
+    </ResponseField>
+
+    <ResponseField name="updated_at" type="string">
+      ISO 8601 timestamp reflecting when this update was applied.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<Note>
+  Partial updates are fully supported — you only need to include the fields you want to change. For example, you can update just the `timezone` without touching any other settings.
+</Note>

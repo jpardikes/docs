@@ -118,3 +118,20 @@ After 5 consecutive failures, the delivery is marked as permanently failed and y
 <Warning>
   Your endpoint must respond with a `2xx` status code within **10 seconds**. If your handler needs to do time-consuming work (database writes, calling external APIs), acknowledge the webhook immediately by returning `200 OK`, then process the event asynchronously in a background job. Any response that times out or returns a non-`2xx` status code counts as a failed delivery and triggers the retry schedule.
 </Warning>
+
+## Related guides
+
+<CardGroup cols={2}>
+  <Card title="Settings" icon="gear" href="/configuration/settings">
+    Manage API keys and workspace security options.
+  </Card>
+  <Card title="Automate Workflows" icon="bolt" href="/guides/automate-workflows">
+    Build event-driven automations that complement your webhook integrations.
+  </Card>
+  <Card title="Webhooks API" icon="code" href="/api-reference/webhooks">
+    Programmatically create and manage webhook endpoints via the API.
+  </Card>
+  <Card title="Troubleshooting" icon="wrench" href="/help/troubleshooting">
+    Fix common webhook delivery and signature verification issues.
+  </Card>
+</CardGroup>

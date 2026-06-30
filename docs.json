@@ -89,7 +89,8 @@
               "api-reference/workspaces",
               "api-reference/integrations",
               "api-reference/messages",
-              "api-reference/webhooks"
+              "api-reference/webhooks",
+              "api-reference/settings"
             ]
           }
         ]

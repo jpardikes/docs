@@ -82,6 +82,42 @@ When a message arrives in Empower Service, it passes through a routing and proce
   </Step>
 </Steps>
 
+## Using AI Connections via the API
+
+Once your AI Connection is active, you can send messages through it programmatically using the Empower Service REST API. This is useful for integrating Empower Service into your own applications, scripts, or backend services without going through the dashboard.
+
+The example below sends a message to your workspace and routes it through your configured AI Connection. Replace `YOUR_API_KEY` with a valid key from **Workspace → Settings → API Keys**, and replace `YOUR_CONNECTION_ID` with the ID shown on your AI Connection's detail page.
+
+```bash
+curl -X POST https://api.empowerservice.com/v1/messages \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "connection_id": "YOUR_CONNECTION_ID",
+    "content": "How do I reset my password?"
+  }'
+```
+
+The API responds with the AI-generated reply and metadata about the request:
+
+```json
+{
+  "id": "msg_01Abc123",
+  "connection_id": "YOUR_CONNECTION_ID",
+  "content": "To reset your password, click the Forgot Password link on the sign-in page and follow the instructions sent to your email.",
+  "model": "claude-3-5-sonnet-20241022",
+  "usage": {
+    "input_tokens": 42,
+    "output_tokens": 31
+  },
+  "created_at": "2024-11-15T10:23:45Z"
+}
+```
+
+<Note>
+  For a full list of request parameters, response fields, and error codes, see the [Messages API reference](/api-reference/messages).
+</Note>
+
 ## System prompts
 
 A system prompt is the set of instructions you give the AI before any user message is processed. It defines the AI's persona, scope, tone, and constraints — think of it as the briefing you would give a new team member before their first day on the job.
